@@ -1,0 +1,106 @@
+# Diccionario de datos
+
+Fuente: `src/core/db/schema.ts`. Migraciones: `drizzle/0000_esquema_inicial.sql` (tablas) y `drizzle/0001_elegibilidad_inmutable.sql` (disparador). **Generadas, no aplicadas.**
+
+"Nulo: sí" significa que el dato puede faltar. Nulo no es cero ni "no". Las horas se guardan con zona horaria. Los `id` son UUID.
+
+## negocios
+
+| Columna | Tipo | Nulo | Significado |
+|---|---|---|---|
+| id | uuid | no | Llave primaria |
+| codigo | `NEG-A`, `NEG-B`, `DEMO` | no | Código del negocio; único |
+| es_demo | booleano | no | Negocio ficticio; por defecto falso |
+
+## accesos
+
+| Columna | Tipo | Nulo | Significado |
+|---|---|---|---|
+| id | uuid | no | Llave primaria |
+| negocio_id | uuid | sí | Negocio; obligatorio para el encargado |
+| rol | `equipo`, `encargado` | no | Rol |
+| hash_codigo | texto | no | Hash del código de acceso; nunca el código |
+
+## jornadas
+
+| Columna | Tipo | Nulo | Significado |
+|---|---|---|---|
+| id | uuid | no | Llave primaria |
+| negocio_id | uuid | no | Negocio |
+| fecha | fecha | no | Día local de la jornada |
+| origen | `demo`, `ensayo`, `piloto` | no | Solo `piloto` cuenta |
+| elegible | booleano | no | Resultado de la elegibilidad |
+| motivo | texto | sí | Razón de la elegibilidad |
+| elegibilidad_registrada_en | fecha y hora | no | Momento del registro |
+| version_app | texto | no | Versión de la aplicación |
+| preparada_en | fecha y hora | sí | Cuándo quedó preparada |
+| actualizada_en | fecha y hora | sí | Última actualización |
+
+Única: negocio_id + fecha + origen.
+
+`elegible`, `motivo` y `elegibilidad_registrada_en` no se pueden modificar después de insertar la jornada.
+
+## correcciones_elegibilidad
+
+| Columna | Tipo | Nulo | Significado |
+|---|---|---|---|
+| id | uuid | no | Llave primaria |
+| jornada_id | uuid | no | Jornada corregida |
+| elegible_corregido | booleano | no | Valor que debió registrarse |
+| motivo | texto | no | Razón de la corrección; sin datos personales |
+| creado_en | fecha y hora | no | Momento de la corrección |
+
+## pedidos
+
+| Columna | Tipo | Nulo | Significado |
+|---|---|---|---|
+| id | uuid | no | Llave primaria |
+| jornada_id | uuid | no | Jornada |
+| folio | texto | no | Folio codificado; único por jornada |
+| cantidad | entero | sí | Cantidad; mayor que cero |
+| estado | `pendiente`, `sin_confirmar`, `cerrado` | sí | Estado |
+| nota_faltante | texto | sí | Explica un dato que falta; sin datos personales |
+| actualizado_en | fecha y hora | sí | Hora de actualización del dato |
+
+## seguimientos
+
+| Columna | Tipo | Nulo | Significado |
+|---|---|---|---|
+| id | uuid | no | Llave primaria |
+| pedido_id | uuid | no | Pedido |
+| accion | texto | no | Decisión de seguimiento; sin datos personales |
+| responsable | `encargado`, `mostrador`, `repartidor` | no | Rol responsable |
+| creado_en | fecha y hora | no | Momento del registro |
+
+## observaciones (formato X01)
+
+| Columna | Tipo | Nulo | Significado |
+|---|---|---|---|
+| jornada_id | uuid | no | Llave primaria; una por jornada |
+| consulta | booleano | sí | Consultó la vista |
+| folio | booleano | sí | Identificó un folio pendiente |
+| ayuda | `ninguna`, `navegacion`, `decision_dictada` | sí | Tipo de ayuda |
+| paso_ayuda | texto | sí | Paso en el que se ayudó |
+| minutos_preparacion | entero | sí | Minutos-persona |
+| minutos_correccion | entero | sí | Minutos-persona |
+| minutos_permisos | entero | sí | Minutos-persona |
+| falla_acceso | booleano | sí | Hubo falla de acceso |
+| incidente | texto | sí | Incidente |
+| explicacion | texto | sí | Explicación |
+| revisada_en | fecha y hora | sí | Momento de la revisión |
+
+El encargado nunca ve esta tabla.
+
+## eventos
+
+| Columna | Tipo | Nulo | Significado |
+|---|---|---|---|
+| id | uuid | no | Llave primaria |
+| jornada_id | uuid | no | Jornada |
+| tipo | texto | no | Tipo de evento; la lista se definirá en la fase que los registre |
+| creado_en | fecha y hora | no | Momento |
+| version_app | texto | no | Versión de la aplicación |
+
+## Borrado
+
+Ninguna relación borra en cascada: la base impide eliminar un registro que tenga datos dependientes.

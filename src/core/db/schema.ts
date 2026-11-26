@@ -1,0 +1,173 @@
+// Sin "server-only": drizzle-kit carga este archivo fuera de Next.js.
+// La protección está en client.ts y en las reglas de ESLint.
+// Los imports son relativos para que drizzle-kit los resuelva sin alias.
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  date,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+import { ROLES } from "../../features/acceso/model/rol";
+import { CODIGOS_NEGOCIO } from "../../features/jornadas/model/negocio";
+import { ORIGENES } from "../../features/jornadas/model/origen";
+import { TIPOS_AYUDA } from "../../features/observaciones/model/ayuda";
+import { ESTADOS_PEDIDO } from "../../features/pedidos/model/estado-pedido";
+import { RESPONSABLES } from "../../features/seguimientos/model/responsable";
+
+export const codigoNegocioEnum = pgEnum("codigo_negocio", CODIGOS_NEGOCIO);
+export const rolEnum = pgEnum("rol", ROLES);
+export const origenEnum = pgEnum("origen", ORIGENES);
+export const estadoPedidoEnum = pgEnum("estado_pedido", ESTADOS_PEDIDO);
+export const responsableEnum = pgEnum("responsable", RESPONSABLES);
+export const tipoAyudaEnum = pgEnum("tipo_ayuda", TIPOS_AYUDA);
+
+// Todas las horas se guardan con zona; se muestran en America/Mexico_City.
+const momento = (nombre: string) => timestamp(nombre, { withTimezone: true });
+
+export const negocios = pgTable("negocios", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  codigo: codigoNegocioEnum("codigo").notNull().unique(),
+  esDemo: boolean("es_demo").notNull().default(false),
+});
+
+export const accesos = pgTable(
+  "accesos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    negocioId: uuid("negocio_id").references(() => negocios.id),
+    rol: rolEnum("rol").notNull(),
+    hashCodigo: text("hash_codigo").notNull(),
+  },
+  (t) => [
+    check(
+      "accesos_encargado_con_negocio",
+      sql`${t.rol} <> 'encargado' OR ${t.negocioId} IS NOT NULL`,
+    ),
+  ],
+);
+
+export const jornadas = pgTable(
+  "jornadas",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    negocioId: uuid("negocio_id")
+      .notNull()
+      .references(() => negocios.id),
+    fecha: date("fecha").notNull(),
+    origen: origenEnum("origen").notNull(),
+    elegible: boolean("elegible").notNull(),
+    motivo: text("motivo"),
+    elegibilidadRegistradaEn: momento("elegibilidad_registrada_en").notNull().defaultNow(),
+    versionApp: text("version_app").notNull(),
+    preparadaEn: momento("preparada_en"),
+    actualizadaEn: momento("actualizada_en"),
+  },
+  (t) => [unique("jornadas_negocio_fecha_origen").on(t.negocioId, t.fecha, t.origen)],
+);
+
+// La elegibilidad original no se reescribe (lo impide un disparador, ver
+// drizzle/0001_*.sql). Cada corrección se anota aquí.
+export const correccionesElegibilidad = pgTable(
+  "correcciones_elegibilidad",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    jornadaId: uuid("jornada_id")
+      .notNull()
+      .references(() => jornadas.id),
+    elegibleCorregido: boolean("elegible_corregido").notNull(),
+    motivo: text("motivo").notNull(),
+    creadoEn: momento("creado_en").notNull().defaultNow(),
+  },
+  (t) => [
+    index("correcciones_elegibilidad_jornada_idx").on(t.jornadaId),
+    check("correcciones_elegibilidad_motivo_no_vacio", sql`length(trim(${t.motivo})) > 0`),
+  ],
+);
+
+export const pedidos = pgTable(
+  "pedidos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    jornadaId: uuid("jornada_id")
+      .notNull()
+      .references(() => jornadas.id),
+    folio: text("folio").notNull(),
+    // Nulo = dato faltante; se explica en nota_faltante.
+    cantidad: integer("cantidad"),
+    estado: estadoPedidoEnum("estado"),
+    notaFaltante: text("nota_faltante"),
+    actualizadoEn: momento("actualizado_en"),
+  },
+  (t) => [
+    unique("pedidos_folio_por_jornada").on(t.jornadaId, t.folio),
+    check("pedidos_cantidad_positiva", sql`${t.cantidad} > 0`),
+  ],
+);
+
+export const seguimientos = pgTable(
+  "seguimientos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    pedidoId: uuid("pedido_id")
+      .notNull()
+      .references(() => pedidos.id),
+    // Texto libre: la interfaz debe avisar que no se escriban datos personales.
+    accion: text("accion").notNull(),
+    responsable: responsableEnum("responsable").notNull(),
+    creadoEn: momento("creado_en").notNull().defaultNow(),
+  },
+  (t) => [
+    index("seguimientos_pedido_idx").on(t.pedidoId),
+    check("seguimientos_accion_no_vacia", sql`length(trim(${t.accion})) > 0`),
+  ],
+);
+
+// Formato X01. Salvo la jornada, todo admite nulo: nulo no es cero ni "no".
+export const observaciones = pgTable(
+  "observaciones",
+  {
+    jornadaId: uuid("jornada_id")
+      .primaryKey()
+      .references(() => jornadas.id),
+    consulta: boolean("consulta"),
+    folio: boolean("folio"),
+    ayuda: tipoAyudaEnum("ayuda"),
+    pasoAyuda: text("paso_ayuda"),
+    minutosPreparacion: integer("minutos_preparacion"),
+    minutosCorreccion: integer("minutos_correccion"),
+    minutosPermisos: integer("minutos_permisos"),
+    fallaAcceso: boolean("falla_acceso"),
+    incidente: text("incidente"),
+    explicacion: text("explicacion"),
+    revisadaEn: momento("revisada_en"),
+  },
+  (t) => [
+    check(
+      "observaciones_minutos_no_negativos",
+      sql`${t.minutosPreparacion} >= 0 AND ${t.minutosCorreccion} >= 0 AND ${t.minutosPermisos} >= 0`,
+    ),
+  ],
+);
+
+export const eventos = pgTable(
+  "eventos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    jornadaId: uuid("jornada_id")
+      .notNull()
+      .references(() => jornadas.id),
+    tipo: text("tipo").notNull(),
+    creadoEn: momento("creado_en").notNull().defaultNow(),
+    versionApp: text("version_app").notNull(),
+  },
+  (t) => [index("eventos_jornada_idx").on(t.jornadaId)],
+);
