@@ -10,6 +10,7 @@ Fuente: `src/core/db/schema.ts`. Migraciones:
 | `0003_texto_visible_y_borrado_piloto.sql` | Acción y motivo con texto visible; jornadas piloto sin borrado | Aplicada el 2026-11-29 |
 | `0004_acceso_con_usuario.sql` | Usuario, estado y sesión en `accesos` | Aplicada el 2026-11-29 |
 | `0005_captura_jornadas_pedidos.sql` | Formato de folio, textos, notas, fechas, piloto y preparación | Aplicada el 2026-11-29 |
+| `0006_seguimiento_y_consulta.sql` | Estado en el seguimiento, texto de la acción, primera consulta única y registros inmutables | Aplicada el 2026-11-29 |
 
 "Nulo: sí" significa que el dato puede faltar. Nulo no es cero ni "no". Las horas se guardan con zona horaria. Los `id` son UUID.
 
@@ -86,9 +87,12 @@ Las filas solo se agregan: no se editan, no se borran y la tabla no se vacía.
 |---|---|---|---|
 | id | uuid | no | Llave primaria |
 | pedido_id | uuid | no | Pedido |
-| accion | texto | no | Decisión de seguimiento; sin datos personales. Al menos un carácter visible |
+| accion | texto | no | Decisión de seguimiento; sin datos personales. 1 a 300 caracteres con al menos una letra o número (0006) |
 | responsable | `encargado`, `mostrador`, `repartidor` | no | Rol responsable |
+| estado_pedido | `pendiente`, `sin_confirmar` | no | Estado que tenía el pedido al registrar; lo escribe la base (0006) |
 | creado_en | fecha y hora | no | Momento del registro |
+
+Las filas solo se agregan.
 
 ## observaciones (formato X01)
 
@@ -115,10 +119,12 @@ El encargado nunca ve esta tabla.
 |---|---|---|---|
 | id | uuid | no | Llave primaria |
 | jornada_id | uuid | no | Jornada |
-| tipo | texto | no | Tipo de evento; la lista se definirá en la fase que los registre |
+| tipo | texto | no | Tipo de evento. Por ahora solo `vista_consultada`: primera vez que la vista se mostró al encargado |
 | creado_en | fecha y hora | no | Momento |
 | version_app | texto | no | Versión de la aplicación |
 
+Hay como máximo un `vista_consultada` por jornada y las filas solo se agregan (0006).
+
 ## Borrado
 
-Ninguna relación borra en cascada: la base impide eliminar un registro que tenga datos dependientes. Además, ni las correcciones de elegibilidad ni las jornadas `piloto` se pueden borrar.
+Ninguna relación borra en cascada: la base impide eliminar un registro que tenga datos dependientes. Además, no se pueden borrar las correcciones de elegibilidad, las jornadas `piloto` ni (desde la 0006) los seguimientos y eventos.

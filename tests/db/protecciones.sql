@@ -65,6 +65,16 @@ INSERT INTO observaciones (jornada_id) VALUES ('00000000-0000-0000-0000-00000000
 INSERT INTO correcciones_elegibilidad (jornada_id, elegible_corregido, motivo) VALUES
 	('00000000-0000-0000-0000-00000000000a', false, 'prueba');
 
+-- f: jornada preparada con un pedido pendiente, uno cerrado y uno sin estado.
+INSERT INTO jornadas (id, negocio_id, fecha, origen, elegible, version_app) VALUES
+	('00000000-0000-0000-0000-00000000000f', '00000000-0000-0000-0000-000000000001', '2000-01-04', 'demo', true, 'prueba');
+INSERT INTO pedidos (id, jornada_id, folio, cantidad, estado, actualizado_en, nota_faltante) VALUES
+	('00000000-0000-0000-0000-000000000051', '00000000-0000-0000-0000-00000000000f', 'S-1', 1, 'pendiente', now(), NULL),
+	('00000000-0000-0000-0000-000000000052', '00000000-0000-0000-0000-00000000000f', 'S-2', 1, 'cerrado', now(), NULL),
+	('00000000-0000-0000-0000-000000000053', '00000000-0000-0000-0000-00000000000f', 'S-3', NULL, NULL, NULL, 'sin dato'),
+	('00000000-0000-0000-0000-000000000054', '00000000-0000-0000-0000-00000000000f', 'S-4', 1, 'sin_confirmar', now(), NULL);
+UPDATE jornadas SET preparada_en = now() WHERE id = '00000000-0000-0000-0000-00000000000f';
+
 -- Un acceso existente, para probar usuarios repetidos y cambios.
 INSERT INTO accesos (id, rol, usuario, hash_clave) VALUES
 	('00000000-0000-0000-0000-0000000000a1', 'equipo', 'equipo-01', 'scrypt$prueba');
@@ -125,15 +135,16 @@ SELECT pg_temp.probar('folio vacío',
 SELECT pg_temp.probar('folio con espacios, tabulador y saltos',
 	format('INSERT INTO pedidos (jornada_id, folio, nota_faltante) VALUES (%L, %L, ''sin dato'')', :ja, E' \t\r\n'), 'pedidos_folio_valido');
 
+\set ps '''00000000-0000-0000-0000-000000000051'''
 -- ---------- 0003: acción y motivo con texto visible
 SELECT pg_temp.probar('acción válida',
-	format('INSERT INTO seguimientos (pedido_id, accion, responsable) VALUES (%L, %L, %L)', :pa, 'llamar', 'encargado'));
+	format('INSERT INTO seguimientos (pedido_id, accion, responsable) VALUES (%L, %L, %L)', :ps, 'llamar', 'encargado'));
 SELECT pg_temp.probar('acción con texto rodeado de saltos',
-	format('INSERT INTO seguimientos (pedido_id, accion, responsable) VALUES (%L, %L, %L)', :pa, E'\n\tllamar\n', 'encargado'));
+	format('INSERT INTO seguimientos (pedido_id, accion, responsable) VALUES (%L, %L, %L)', :ps, E'\n\tllamar\n', 'encargado'));
 
 SELECT pg_temp.probar('acción ' || v.nombre,
-	format('INSERT INTO seguimientos (pedido_id, accion, responsable) VALUES (%L, %L, %L)', :pa, v.texto, 'encargado'),
-	'seguimientos_accion_no_vacia')
+	format('INSERT INTO seguimientos (pedido_id, accion, responsable) VALUES (%L, %L, %L)', :ps, v.texto, 'encargado'),
+	'seguimientos_accion_valida')
 FROM (VALUES ('vacía', ''), ('solo espacios', '   '), ('solo tabuladores', E'\t\t'),
 	('solo saltos de línea', E'\n\r\n'), ('mezcla de blancos', E' \t\r\n\f\x0B')) AS v(nombre, texto);
 
@@ -281,6 +292,45 @@ SELECT pg_temp.probar('agregar un pedido ya preparada',
 	format('INSERT INTO pedidos (jornada_id, folio, nota_faltante) VALUES (%L, %L, %L)', :ja, 'F-7', 'sin dato'));
 SELECT pg_temp.probar('cambiar cantidad, estado, hora y nota ya preparada',
 	format('UPDATE pedidos SET cantidad = 3, estado = %L, actualizado_en = now(), nota_faltante = NULL WHERE id = %L', 'cerrado', :pa));
+
+-- ---------- 0006: texto de la acción
+SELECT pg_temp.probar('acción de ' || v.nombre,
+	format('INSERT INTO seguimientos (pedido_id, accion, responsable) VALUES (%L, %L, %L)', :ps, v.a, 'encargado'),
+	'seguimientos_accion_valida')
+FROM (VALUES ('solo signos', '...'), ('ancho cero', U&'\200B'), ('301 caracteres', repeat('a', 301))) AS v(nombre, a);
+SELECT pg_temp.probar('acción de ' || v.nombre,
+	format('INSERT INTO seguimientos (pedido_id, accion, responsable) VALUES (%L, %L, %L)', :ps, v.a, 'encargado'))
+FROM (VALUES ('un carácter', 'a'), ('300 caracteres', repeat('ñ', 300))) AS v(nombre, a);
+
+-- ---------- 0006: sobre qué pedidos
+SELECT pg_temp.probar('seguimiento de pedido sin confirmar', format('INSERT INTO seguimientos (pedido_id, accion, responsable) VALUES (%L, %L, %L)', '00000000-0000-0000-0000-000000000054', 'llamar', 'mostrador'));
+SELECT pg_temp.probar('seguimiento de pedido cerrado', format('INSERT INTO seguimientos (pedido_id, accion, responsable) VALUES (%L, %L, %L)', '00000000-0000-0000-0000-000000000052', 'llamar', 'mostrador'), 'seguimientos_pedido_no_abierto');
+SELECT pg_temp.probar('seguimiento de pedido sin estado', format('INSERT INTO seguimientos (pedido_id, accion, responsable) VALUES (%L, %L, %L)', '00000000-0000-0000-0000-000000000053', 'llamar', 'mostrador'), 'seguimientos_pedido_no_abierto');
+SELECT pg_temp.probar('seguimiento sin preparar la jornada', format('INSERT INTO seguimientos (pedido_id, accion, responsable) VALUES (%L, %L, %L)', '00000000-0000-0000-0000-0000000000f2', 'llamar', 'mostrador'), 'seguimientos_jornada_sin_preparar');
+
+-- Un seguimiento y un evento guardados para probar que no cambian.
+INSERT INTO seguimientos (pedido_id, accion, responsable, estado_pedido) VALUES
+	('00000000-0000-0000-0000-000000000054', 'llamar', 'encargado', 'pendiente');
+INSERT INTO eventos (jornada_id, tipo, version_app) VALUES
+	('00000000-0000-0000-0000-00000000000f', 'vista_consultada', 'prueba');
+SELECT pg_temp.probar('la base copia el estado real, no el enviado',
+	$q$DO $v$ BEGIN IF NOT EXISTS (SELECT 1 FROM seguimientos WHERE pedido_id = '00000000-0000-0000-0000-000000000054' AND estado_pedido = 'sin_confirmar') THEN RAISE EXCEPTION USING ERRCODE = '23514'; END IF; END $v$$q$);
+SELECT pg_temp.probar('varios seguimientos del mismo pedido', format('INSERT INTO seguimientos (pedido_id, accion, responsable) VALUES (%L, %L, %L)', '00000000-0000-0000-0000-000000000054', 'llamar otra vez', 'mostrador'));
+SELECT pg_temp.probar('editar un seguimiento', $q$UPDATE seguimientos SET accion = 'otra'$q$, 'seguimientos_inmutables');
+SELECT pg_temp.probar('borrar un seguimiento', $q$DELETE FROM seguimientos$q$, 'seguimientos_inmutables');
+SELECT pg_temp.probar('vaciar los seguimientos', $q$TRUNCATE seguimientos$q$, 'seguimientos_sin_vaciado');
+SELECT pg_temp.probar('el pedido sigue igual tras el seguimiento',
+	$q$DO $v$ BEGIN IF NOT EXISTS (SELECT 1 FROM pedidos WHERE id = '00000000-0000-0000-0000-000000000054' AND estado = 'sin_confirmar') THEN RAISE EXCEPTION USING ERRCODE = '23514'; END IF; END $v$$q$);
+
+-- ---------- 0006: eventos
+SELECT pg_temp.probar('segunda primera consulta',
+	$q$INSERT INTO eventos (jornada_id, tipo, version_app) VALUES ('00000000-0000-0000-0000-00000000000f', 'vista_consultada', 'prueba')$q$,
+	'eventos_primera_consulta');
+SELECT pg_temp.probar('otro tipo de evento en la misma jornada',
+	$q$INSERT INTO eventos (jornada_id, tipo, version_app) VALUES ('00000000-0000-0000-0000-00000000000f', 'otro', 'prueba')$q$);
+SELECT pg_temp.probar('editar un evento', $q$UPDATE eventos SET creado_en = now() - interval '1 day'$q$, 'eventos_inmutables');
+SELECT pg_temp.probar('borrar un evento', $q$DELETE FROM eventos$q$, 'eventos_inmutables');
+SELECT pg_temp.probar('vaciar los eventos', $q$TRUNCATE eventos$q$, 'eventos_sin_vaciado');
 
 \o
 \echo

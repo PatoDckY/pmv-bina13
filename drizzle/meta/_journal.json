@@ -43,6 +43,13 @@
       "when": 1795973266277,
       "tag": "0005_captura_jornadas_pedidos",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795976336382,
+      "tag": "0006_seguimiento_y_consulta",
+      "breakpoints": true
     }
   ]
 }

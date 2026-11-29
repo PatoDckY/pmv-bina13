@@ -13,6 +13,9 @@ Pruebas con Vitest. Se ejecutan con `npm test`.
 | `jornadas/reglas.test.ts` | Elegibilidad, fechas, piloto, folios, datos faltantes y avisos |
 | `jornadas/formularios.test.tsx` | Folio y cantidad sin recorte, y errores que se borran al salir de la página |
 | `jornadas/permisos.test.ts` | Un encargado o alguien sin sesión no puede capturar |
+| `seguimientos/reglas.test.ts` | Jornada elegida, pedidos visibles, texto de la acción y cambio de día |
+| `seguimientos/permisos.test.ts` | Solo el encargado usa sus acciones, con el negocio de la sesión |
+| `seguimientos/consulta.test.ts` | La consulta se avisa solo cuando la vista se muestra |
 | `apoyo/` | Base de datos en memoria y dobles de Next.js |
 
 Estas pruebas usan una base **en memoria** o simulada. El SQL de los repositorios se comprueba en el recorrido.
@@ -23,7 +26,7 @@ Estas pruebas usan una base **en memoria** o simulada. El SQL de los repositorio
 npm run test:recorrido
 ```
 
-`recorrido/ejecutar.mjs` levanta la base desechable, ejecuta la semilla y corre `recorrido/captura.recorrido.ts` con los servicios y repositorios reales. `recorrido/neon-local.mjs` es un adaptador **solo para pruebas**: atiende en local las peticiones del driver de Neon y bloquea cualquier dirección `neon.tech`. No comprueba la red ni Neon.
+`recorrido/ejecutar.mjs` corre cada archivo `*.recorrido.ts` con los servicios y repositorios reales, cada uno en una base desechable nueva con la semilla: `captura.recorrido.ts` (equipo) y `seguimiento.recorrido.ts` (aislamiento entre negocios, acciones llamadas directamente, doble envío, cambio de día y jornada sin preparar). `recorrido/neon-local.mjs` es un adaptador **solo para pruebas**: atiende en local las peticiones del driver de Neon y bloquea cualquier dirección `neon.tech`. No comprueba la red ni Neon.
 
 ## Base de datos
 

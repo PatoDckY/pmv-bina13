@@ -1,6 +1,6 @@
 # Reglas de negocio
 
-Las reglas de **acceso** y de **captura de jornadas y pedidos** están programadas. Las de uso completo e indicadores están **documentadas, no programadas**.
+Las reglas de **acceso**, de **captura de jornadas y pedidos** y de **consulta y seguimiento** están programadas. Las de uso completo e indicadores están **documentadas, no programadas**.
 
 ## Acceso
 
@@ -53,6 +53,34 @@ Para el experimento: si un encargado no puede entrar en una jornada elegible (ta
 - Si una jornada elegible no tiene pedidos pendientes ni sin confirmar, se avisa al preparar. La elegibilidad no cambia.
 - Editar un pedido reemplaza el valor anterior: no queda historial.
 
+## Vista del encargado
+
+- Solo ve la jornada **preparada** de **hoy** (Ciudad de México) de su negocio, sea o no elegible. «Hoy» se calcula en cada petición.
+- Si hay varias, se muestra `piloto`, luego `ensayo`, luego `demo`. Si no es `piloto`, la pantalla lo indica. Sin jornada preparada, lo dice.
+- Lista los pedidos pendientes y sin confirmar con folio, cantidad, estado y hora de actualización. Lo que falta se muestra «Sin dato».
+- Los pedidos sin estado van aparte y no admiten seguimiento. Los cerrados no se muestran.
+- Nunca ve notas, motivos, correcciones ni observaciones: sus consultas no leen esas columnas ni tablas.
+- La lista no cambia sola; el botón **Actualizar** la vuelve a cargar.
+
+## Seguimiento
+
+- Necesita un pedido, una acción (1 a 300 caracteres, con al menos una letra o un número) y un responsable: `encargado`, `mostrador` o `repartidor`. Nada viene elegido.
+- La pantalla avisa que no se escriban datos personales. El texto no se recorta: si es largo, se rechaza.
+- Registrar **no cambia el pedido**: sigue pendiente hasta que el negocio verifique.
+- Se guarda el estado que tenía el pedido en ese momento.
+- Un pedido admite varios seguimientos. No se editan ni se borran.
+- Enviar dos veces el mismo formulario guarda uno solo.
+- Si cambió el día, o la jornada o el pedido ya no corresponden, se rechaza y se pide actualizar.
+- El equipo los ve en la jornada, solo lectura.
+
+## Primera consulta
+
+- Se guarda el evento `vista_consultada` una sola vez por jornada, con la versión de la aplicación.
+- Lo envía el navegador cuando la vista está visible; precargar la página no lo registra.
+- Se registra aunque la jornada no tenga pedidos pendientes. Sin jornada preparada no hay evento.
+- La hora indica que la pantalla **se mostró**, no que se leyó.
+- Si el envío falla, queda **faltante**; se vuelve a intentar al abrir la vista otra vez.
+
 ## Uso completo
 
 Se cumplen todas:
@@ -97,7 +125,11 @@ Un dato perdido es "faltante": nunca se convierte en éxito ni en fracaso, y vue
 | Intentos no negativos y versión de sesión desde 1 (0004) | `accesos_intentos_no_negativos`, `accesos_version_sesion_positiva` |
 | Cantidad mayor que cero, si existe | `pedidos_cantidad_positiva` |
 | Minutos no negativos, si existen | `observaciones_minutos_no_negativos` |
-| La acción de seguimiento tiene al menos un carácter visible (0003) | `seguimientos_accion_no_vacia` |
+| La acción tiene al menos una letra o número y hasta 300 caracteres (0006) | `seguimientos_accion_valida` |
+| Solo se sigue un pedido pendiente o sin confirmar de una jornada preparada; se copia su estado (0006) | disparador `seguimientos_alta_valida`, `seguimientos_estado_abierto` |
+| Los seguimientos no se editan, borran ni vacían (0006) | disparadores `seguimientos_inmutables`, `seguimientos_sin_vaciado` |
+| Una sola primera consulta por jornada (0006) | índice `eventos_primera_consulta` |
+| Los eventos no se editan, borran ni vacían (0006) | disparadores `eventos_inmutables`, `eventos_sin_vaciado` |
 | Elegibilidad, motivo y hora de registro no se reescriben | disparador `jornadas_elegibilidad_inmutable` |
 | El motivo de una corrección tiene al menos una letra o número (0005) | `correcciones_elegibilidad_motivo_no_vacio` |
 | Las jornadas `piloto` no se borran (0003) | disparador `jornadas_piloto_sin_borrado` |
@@ -124,13 +156,15 @@ Consecuencias que la aplicación debe respetar:
 - Una jornada `piloto` no se borra (0003). Una jornada `demo` o `ensayo` solo se puede borrar si no tiene datos asociados; si tiene correcciones, nunca, porque las correcciones no se borran.
 - Una jornada registrada como `piloto` por error se queda: no se puede borrar ni cambiar de origen. Falta definir cómo excluirla de los resultados.
 - Una corrección equivocada se resuelve agregando otra.
+- Un seguimiento equivocado se resuelve registrando otro.
+- Desde la 0006, una jornada con consulta o seguimientos no se puede borrar, aunque sea de prueba.
 - Quien administra la base puede desactivar los disparadores; protegen contra errores, no contra el administrador.
 
 ## Caracteres invisibles
 
 - **Folios:** resuelto con la 0005 y en la aplicación; solo se aceptan `A-Z`, `0-9` y guion.
 - **Motivos y notas:** deben tener al menos una letra o un número, así que un texto solo invisible se rechaza. Pueden contener invisibles mezclados con texto.
-- **Acción de seguimiento:** pendiente; todavía acepta un texto formado solo por caracteres como U+200B.
+- **Acción de seguimiento:** resuelto en la aplicación y con la 0006: exige una letra o un número.
 
 ## Decisiones tomadas (2026-11-25)
 
@@ -150,6 +184,11 @@ Consecuencias que la aplicación debe respetar:
 | Respuestas de elegibilidad | Se guarda solo el resultado y el motivo |
 | Reglas nuevas de captura | También protegidas en la base (migración 0005) |
 | Versión | `0.2.0` desde la fase 2 |
+| Consulta | Se registra aunque no haya pendientes |
+| Jornada no elegible | El encargado también la ve si está preparada |
+| Lista del encargado | Botón **Actualizar** |
+| Textos largos | Motivos y notas avisan en lugar de recortarse |
+| Versión | `0.3.0` desde la fase 3 |
 
 ## Decisiones pendientes (revisar con el asesor)
 

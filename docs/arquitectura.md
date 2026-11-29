@@ -93,13 +93,28 @@ Formulario → iniciarSesionAccion → sesion.service → acceso.repository → 
 - Las condiciones se repiten dentro del SQL y en disparadores, porque sin transacciones interactivas algo puede cambiar entre la consulta y la escritura.
 - Las fechas se convierten con `Intl` a `America/Mexico_City` (`shared/lib/fecha.ts`), sin dependencias.
 
+## Vista del encargado y seguimiento
+
+```text
+/encargado → seguimiento.service → seguimiento.repository → jornadas, pedidos, seguimientos
+Navegador (vista visible) → registrarConsultaAccion → eventos
+Formulario → registrarSeguimientoAccion → seguimientos
+```
+
+- El negocio sale de la sesión. Cada acción exige el rol `encargado` y comprueba que la jornada recibida sea la de hoy de ese negocio. El `INSERT` repite en una sola instrucción las condiciones de pedido, jornada, negocio, fecha, preparación y estado.
+- Cada escritura toca una sola tabla, así que no hace falta `db.batch`.
+- **Doble envío:** el navegador genera el identificador del seguimiento. Repetir el mismo envío no inserta otra fila; cambiar cualquier dato genera un identificador nuevo.
+- **Primera consulta:** la registra un efecto del navegador cuando la pestaña está visible. Preparar o precargar la página no ejecuta efectos. Un índice único impide repetirla.
+- En escritorio la lista va a la izquierda y el formulario acompaña a la derecha. En pantallas angostas el formulario queda debajo y se desplaza a la vista al elegir.
+- El equipo ve la consulta y los seguimientos en `/equipo/jornadas/[id]`.
+
 ## Carpetas
 
 ```text
 src/
   app/(publico)                        inicio de sesión (/)
   app/(equipo)/equipo                  accesos y jornadas
-  app/(encargado)/encargado            página provisional
+  app/(encargado)/encargado            pendientes de hoy y seguimiento
   features/<nombre>/                   model, actions, viewmodel, view/components
   core/auth                            contraseñas, token y cookie
   core/config                          entorno validado, versión y zona horaria
@@ -109,7 +124,7 @@ src/
   shared/lib                           fechas, textos y envío de formularios
 drizzle/                               migraciones generadas
 scripts/                               semilla de negocios y usuarios del equipo
-tests/                                 pruebas (apoyo/, acceso/, jornadas/, db/, recorrido/)
+tests/                                 pruebas (apoyo/, acceso/, jornadas/, seguimientos/, db/, recorrido/)
 docs/                                  documentación
 ```
 

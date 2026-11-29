@@ -1,4 +1,4 @@
-import { AVISO_DATOS_PERSONALES, LARGO_MAXIMO_TEXTO } from "../../../../shared/lib/texto";
+import { AVISO_DATOS_PERSONALES } from "../../../../shared/lib/texto";
 import { ESTADOS_PEDIDO, type EstadoPedido } from "../../model/estado-pedido";
 import type { ControlesPedidos } from "../../model/formularios";
 import { ETIQUETAS_ESTADO } from "../../model/vista";
@@ -87,7 +87,7 @@ export function FormularioPedido({ preparada, controles }: Props) {
           Nota: ¿por qué falta el dato?
           <textarea
             value={valores.nota}
-            maxLength={LARGO_MAXIMO_TEXTO}
+            // Sin maxLength: recortaría lo pegado sin avisar.
             rows={2}
             onChange={(e) => cambiar({ nota: e.target.value })}
             className="campo font-normal"

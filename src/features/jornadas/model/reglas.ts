@@ -24,7 +24,7 @@ export const esquemaNuevaJornada = z.object({
   opera: z.boolean("Responde si el negocio opera."),
   hayPendientes: z.boolean("Responde si hay pedidos abiertos o sin confirmar."),
   decisionPrevista: z.boolean("Responde si está prevista una decisión de seguimiento."),
-  motivo: z.string().trim().max(LARGO_MAXIMO_TEXTO, "El motivo es demasiado largo."),
+  motivo: z.string().trim().max(LARGO_MAXIMO_TEXTO, `El motivo admite hasta ${LARGO_MAXIMO_TEXTO} caracteres.`),
   confirmaPiloto: z.boolean(),
 });
 export type NuevaJornada = z.infer<typeof esquemaNuevaJornada>;
@@ -84,7 +84,7 @@ export const esquemaCorreccion = z.object({
   motivo: z
     .string()
     .trim()
-    .max(LARGO_MAXIMO_TEXTO, "El motivo es demasiado largo.")
+    .max(LARGO_MAXIMO_TEXTO, `El motivo admite hasta ${LARGO_MAXIMO_TEXTO} caracteres.`)
     .refine(tieneContenido, "Escribe el motivo de la corrección."),
 });
 export type Correccion = z.infer<typeof esquemaCorreccion>;

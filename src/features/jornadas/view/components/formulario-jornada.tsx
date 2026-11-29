@@ -1,4 +1,4 @@
-import { AVISO_DATOS_PERSONALES, LARGO_MAXIMO_TEXTO } from "../../../../shared/lib/texto";
+import { AVISO_DATOS_PERSONALES } from "../../../../shared/lib/texto";
 import { OpcionesSiNo } from "../../../../shared/ui/opciones-si-no";
 import type { ControlesNuevaJornada } from "../../model/formularios";
 import { ORIGENES, type Origen } from "../../model/origen";
@@ -93,7 +93,7 @@ export function FormularioJornada({ negocios, hoy, controles }: Props) {
           Motivo por el que no es elegible
           <textarea
             value={valores.motivo}
-            maxLength={LARGO_MAXIMO_TEXTO}
+            // Sin maxLength: recortaría lo pegado sin avisar.
             rows={3}
             onChange={(e) => cambiar({ motivo: e.target.value })}
             className="campo font-normal"

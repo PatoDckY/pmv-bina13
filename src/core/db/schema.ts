@@ -13,6 +13,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -97,7 +98,7 @@ export const jornadas = pgTable(
 
 // La elegibilidad original no se reescribe (lo impide un disparador, ver
 // drizzle/0001_*.sql). Cada corrección se anota aquí y no se edita ni se borra.
-// Los disparadores viven en las migraciones 0001, 0002, 0003 y 0005 de drizzle/.
+// Los disparadores viven en las migraciones 0001, 0002, 0003, 0005 y 0006 de drizzle/.
 export const correccionesElegibilidad = pgTable(
   "correcciones_elegibilidad",
   {
@@ -151,11 +152,17 @@ export const seguimientos = pgTable(
     // Texto libre: la interfaz debe avisar que no se escriban datos personales.
     accion: text("accion").notNull(),
     responsable: responsableEnum("responsable").notNull(),
+    // Estado que tenía el pedido al registrar; lo escribe un disparador.
+    estadoPedido: estadoPedidoEnum("estado_pedido").notNull(),
     creadoEn: momento("creado_en").notNull().defaultNow(),
   },
   (t) => [
     index("seguimientos_pedido_idx").on(t.pedidoId),
-    check("seguimientos_accion_no_vacia", sql`${t.accion} ~ '[^[:space:]]'`),
+    check(
+      "seguimientos_accion_valida",
+      sql`${t.accion} ~ '[[:alnum:]]' AND char_length(${t.accion}) <= 300`,
+    ),
+    check("seguimientos_estado_abierto", sql`${t.estadoPedido} IN ('pendiente', 'sin_confirmar')`),
   ],
 );
 
@@ -197,5 +204,11 @@ export const eventos = pgTable(
     creadoEn: momento("creado_en").notNull().defaultNow(),
     versionApp: text("version_app").notNull(),
   },
-  (t) => [index("eventos_jornada_idx").on(t.jornadaId)],
+  (t) => [
+    index("eventos_jornada_idx").on(t.jornadaId),
+    // La primera consulta se registra una sola vez por jornada.
+    uniqueIndex("eventos_primera_consulta")
+      .on(t.jornadaId)
+      .where(sql`tipo = 'vista_consultada'`),
+  ],
 );

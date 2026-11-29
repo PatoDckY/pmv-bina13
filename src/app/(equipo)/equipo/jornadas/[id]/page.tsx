@@ -10,6 +10,8 @@ import { PrepararScreen } from "@/features/jornadas/view/preparar.screen";
 import { listarPedidos } from "@/features/pedidos/model/pedido.service";
 import { avisoSinPendientes } from "@/features/pedidos/model/reglas";
 import { PedidosScreen } from "@/features/pedidos/view/pedidos.screen";
+import { revisionDeJornada } from "@/features/seguimientos/model/seguimiento.service";
+import { RevisionDelEquipo } from "@/features/seguimientos/view/components/revision-equipo";
 import { Cargando } from "@/shared/ui/cargando";
 
 import { MarcoEquipo } from "../../marco";
@@ -24,6 +26,7 @@ async function Contenido({ params }: Pick<PageProps<"/equipo/jornadas/[id]">, "p
 
   const pedidos = await listarPedidos(sesion, jornada.id);
   const aviso = avisoSinPendientes(jornada.elegible, pedidos);
+  const revision = await revisionDeJornada(sesion, jornada.id);
 
   return (
     <MarcoEquipo usuario={sesion.usuario} seccion="jornadas">
@@ -42,6 +45,7 @@ async function Contenido({ params }: Pick<PageProps<"/equipo/jornadas/[id]">, "p
       {!jornada.preparada && (
         <PrepararScreen key={`preparar-${jornada.id}`} jornadaId={jornada.id} aviso={aviso} />
       )}
+      {jornada.preparada && <RevisionDelEquipo revision={revision} />}
       <CorreccionesScreen
         key={`correcciones-${jornada.id}`}
         jornadaId={jornada.id}

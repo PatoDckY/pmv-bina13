@@ -32,3 +32,9 @@
 | 2026-11-29 | 0.2.0 | La bina probó la captura de jornadas y pedidos en la base de desarrollo y reportó que funcionó | Cerrar la prueba funcional de la fase 2 |
 | 2026-11-29 | 0.2.0 | Cantidad y folio ya no recortan lo escrito: un valor demasiado largo se rechaza con su mensaje | Escribir 12000 guardaba 1200 sin avisar |
 | 2026-11-29 | 0.2.0 | Al salir de una página se borran los errores de pedidos, preparación y correcciones, y se ignoran las respuestas que lleguen después | El error seguía en pantalla al volver |
+| 2026-11-29 | 0.3.0 | Fase 3: vista del encargado (jornada preparada de hoy), registro de seguimientos, primera consulta y revisión del equipo | Pasos 2 a 4 del recorrido del PMV |
+| 2026-11-29 | 0.3.0 | Migración `0006_seguimiento_y_consulta`: estado en cada seguimiento, texto de la acción, consulta única, registros inmutables y seguimiento solo sobre pedidos abiertos de una jornada preparada. **No aplicada** | Que la base exija las reglas del seguimiento |
+| 2026-11-29 | 0.3.0 | Motivos y notas ya no se recortan: un texto largo se rechaza con su mensaje | Mismo criterio que en folio y cantidad |
+| 2026-11-29 | 0.3.0 | El recorrido usa una base desechable por archivo | Dos recorridos en la misma base fallaban según el orden |
+| 2026-11-29 | 0.3.0 | Recorrido en el navegador con una base local desechable. Se corrigieron el panel de seguimiento, que podía quedar cortado en escritorio, y en celular, donde aparecía fuera de la pantalla | Que el formulario siempre se alcance |
+| 2026-11-29 | 0.3.0 | Se aplicó la migración 0006 en la base de desarrollo. 17 de 17 casos con datos `demo` que no se guardaron; no se creó ninguna jornada piloto | Dejar la base de desarrollo al día |

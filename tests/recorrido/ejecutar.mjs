@@ -1,14 +1,28 @@
 // Recorre la aplicación (servicios y consultas reales) contra una base local desechable.
+// Cada archivo de recorrido usa su propia base: así no dependen del orden.
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { BASE, levantarBaseLocal, raiz } from "../db/servidor-local.mjs";
 
-let servidor;
-try {
-  servidor = await levantarBaseLocal();
+const archivos = readdirSync(join(raiz, "tests", "recorrido"))
+  .filter((nombre) => nombre.endsWith(".recorrido.ts"))
+  .sort();
+
+async function recorrer(archivo) {
+  const servidor = await levantarBaseLocal();
+  try {
+    probar(servidor, archivo);
+  } finally {
+    servidor.detener();
+  }
+}
+
+function probar(servidor, archivo) {
+  console.log(`\n=== ${archivo}`);
 
   // Estas variables tienen prioridad sobre .env.local: nada sale hacia Neon.
   const env = {
@@ -34,13 +48,17 @@ try {
 
   const pruebas = spawnSync(
     process.execPath,
-    [join(raiz, "node_modules", "vitest", "vitest.mjs"), "run", "--config", "vitest.recorrido.config.mts"],
+    [join(raiz, "node_modules", "vitest", "vitest.mjs"), "run", "--config",
+      "vitest.recorrido.config.mts", archivo],
     { cwd: raiz, env, stdio: "inherit" },
   );
-  if (pruebas.status !== 0) throw new Error("El recorrido tiene fallas.");
+  if (pruebas.status !== 0) throw new Error(`${archivo} tiene fallas.`);
+}
+
+try {
+  if (archivos.length === 0) throw new Error("No hay archivos de recorrido.");
+  for (const archivo of archivos) await recorrer(archivo);
 } catch (error) {
   console.error(`\nRecorrido FALLIDO: ${error.message}`);
   process.exitCode = 1;
-} finally {
-  servidor?.detener();
 }

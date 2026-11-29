@@ -1,4 +1,4 @@
-import { AVISO_DATOS_PERSONALES, LARGO_MAXIMO_TEXTO } from "../../../../shared/lib/texto";
+import { AVISO_DATOS_PERSONALES } from "../../../../shared/lib/texto";
 import { OpcionesSiNo } from "../../../../shared/ui/opciones-si-no";
 import type { ControlesCorreccion } from "../../model/formularios";
 import type { CorreccionVista } from "../../model/vista";
@@ -40,7 +40,7 @@ export function Correcciones({ historial, controles }: Props) {
             Motivo de la corrección
             <textarea
               value={controles.motivo}
-              maxLength={LARGO_MAXIMO_TEXTO}
+              // Sin maxLength: recortaría lo pegado sin avisar.
               rows={3}
               onChange={(e) => controles.escribirMotivo(e.target.value)}
               className="campo font-normal"

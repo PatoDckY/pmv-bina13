@@ -9,9 +9,9 @@ Probar la hipótesis del experimento EXP-01: el encargado utiliza un registro co
 | Paso | Quién | Qué | Estado |
 |---|---|---|---|
 | 1 | Equipo | Verificar elegibilidad y capturar folio, cantidad, estado y hora | Programado (fase 2) |
-| 2 | Encargado | Consultar pendientes | Pendiente |
-| 3 | Encargado | Elegir folio y registrar acción y responsable | Pendiente |
-| 4 | Sistema | Guardar el seguimiento; el pedido sigue pendiente hasta la verificación del negocio | Pendiente |
+| 2 | Encargado | Consultar pendientes | Programado (fase 3) |
+| 3 | Encargado | Elegir folio y registrar acción y responsable | Programado (fase 3) |
+| 4 | Sistema | Guardar el seguimiento; el pedido sigue pendiente hasta la verificación del negocio | Programado (fase 3) |
 | 5 | Equipo | Registrar la observación diaria (X01) | Pendiente |
 | 6 | Equipo | Revisar indicadores y exportar CSV | Pendiente |
 
@@ -23,11 +23,19 @@ Pedidos de compradores, catálogo, GPS, pagos e integración con WhatsApp.
 
 Proyecto inicializado, carpetas, reglas de ESLint, variables de entorno validadas, esquema, migraciones, pruebas de la base y documentación.
 
-## Fase 2 (actual)
+## Fase 3 (actual)
+
+Incluye: vista del encargado con la jornada preparada de hoy, pedidos pendientes y sin confirmar, registro de seguimientos, registro de la primera consulta y revisión de ambos por el equipo.
+
+No incluye: observaciones (X01), uso completo, indicadores, exportación ni publicación. Tampoco editar o borrar seguimientos, ni que el encargado cambie un pedido.
+
+Estado: probada en bases locales desechables. La migración 0006 está aplicada en la base de desarrollo; la bina todavía no ha probado la fase.
+
+## Fase 2
 
 Incluye: navegación entre accesos y jornadas, lista y alta de jornadas, correcciones de elegibilidad, captura de pedidos y marca de preparada.
 
-No incluye: vista del encargado, seguimientos, observaciones, eventos, indicadores, exportación ni publicación. Tampoco borrar ni editar jornadas.
+No incluía: vista del encargado, seguimientos, observaciones, eventos, indicadores, exportación ni publicación. Tampoco borrar ni editar jornadas.
 
 Estado: la bina probó la fase en la base de desarrollo el 2026-11-29 y reportó que funcionó. Queda pendiente revisar las reglas, el código y el diseño.
 

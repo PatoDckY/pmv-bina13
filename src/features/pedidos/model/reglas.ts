@@ -19,7 +19,7 @@ export const esquemaEntradaPedido = z.object({
   cantidad: z.string().max(1000),
   estado: z.union([z.literal(""), z.enum(ESTADOS_PEDIDO)]),
   actualizado: z.string().max(16), // AAAA-MM-DDTHH:mm en Ciudad de México
-  nota: z.string().max(1000),
+  nota: z.string().max(100_000),
 });
 export type EntradaPedido = z.infer<typeof esquemaEntradaPedido>;
 
@@ -75,7 +75,7 @@ export function revisarPedido(
   // La nota solo existe para explicar lo que falta.
   if (faltaAlgunDato({ cantidad, estado, actualizado: actualizadoEn })) {
     if (!tieneContenido(nota)) return mal("Falta un dato: explica en la nota por qué.");
-    if (nota.length > LARGO_MAXIMO_TEXTO) return mal("La nota es demasiado larga.");
+    if (nota.length > LARGO_MAXIMO_TEXTO) return mal(`La nota admite hasta ${LARGO_MAXIMO_TEXTO} caracteres.`);
     notaFaltante = nota;
   }
 
