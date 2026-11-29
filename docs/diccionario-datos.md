@@ -11,6 +11,7 @@ Fuente: `src/core/db/schema.ts`. Migraciones:
 | `0004_acceso_con_usuario.sql` | Usuario, estado y sesión en `accesos` | Aplicada el 2026-11-29 |
 | `0005_captura_jornadas_pedidos.sql` | Formato de folio, textos, notas, fechas, piloto y preparación | Aplicada el 2026-11-29 |
 | `0006_seguimiento_y_consulta.sql` | Estado en el seguimiento, texto de la acción, primera consulta única y registros inmutables | Aplicada el 2026-11-29 |
+| `0007_observacion_diaria.sql` | Reglas de la observación, versión guardada y correcciones | **No aplicada** |
 
 "Nulo: sí" significa que el dato puede faltar. Nulo no es cero ni "no". Las horas se guardan con zona horaria. Los `id` son UUID.
 
@@ -102,16 +103,30 @@ Las filas solo se agregan.
 | consulta | booleano | sí | Consultó la vista |
 | folio | booleano | sí | Identificó un folio pendiente |
 | ayuda | `ninguna`, `navegacion`, `decision_dictada` | sí | Tipo de ayuda |
-| paso_ayuda | texto | sí | Paso en el que se ayudó |
-| minutos_preparacion | entero | sí | Minutos-persona |
-| minutos_correccion | entero | sí | Minutos-persona |
-| minutos_permisos | entero | sí | Minutos-persona |
+| paso_ayuda | texto | sí | Paso en el que se ayudó; solo si la ayuda es `navegacion` o `decision_dictada` |
+| minutos_preparacion | entero | sí | Minutos-persona, de 0 a 1440 |
+| minutos_correccion | entero | sí | Minutos-persona, de 0 a 1440 |
+| minutos_permisos | entero | sí | Minutos-persona, de 0 a 1440 |
 | falla_acceso | booleano | sí | Hubo falla de acceso |
-| incidente | texto | sí | Incidente |
+| incidente | texto | sí | Incidente. Vacío es sin dato; «Ninguno» si no hubo |
 | explicacion | texto | sí | Explicación |
-| revisada_en | fecha y hora | sí | Momento de la revisión |
+| revisada_en | fecha y hora | sí | Momento de la revisión; vacío mientras es borrador. La pone la base (0007) |
+| actualizada_en | fecha y hora | no | Último guardado; sirve de versión. La pone la base, en milisegundos (0007) |
 
-El encargado nunca ve esta tabla.
+Los textos tienen de 1 a 300 caracteres con al menos una letra o número. Una observación revisada no se edita y ninguna se borra. El encargado nunca ve esta tabla.
+
+## correcciones_observacion
+
+| Columna | Tipo | Nulo | Significado |
+|---|---|---|---|
+| id | uuid | no | Llave primaria |
+| jornada_id | uuid | no | Observación corregida (revisada) |
+| numero | entero | no | Orden de la corrección, desde 1; único por jornada |
+| consulta … explicacion | los mismos de `observaciones` | sí | **Todos** los datos como debieron quedar |
+| motivo | texto | no | Razón de la corrección, 1 a 300 caracteres; sin datos personales |
+| creado_en | fecha y hora | no | Momento; lo pone la base |
+
+Las filas solo se agregan. El encargado nunca ve esta tabla.
 
 ## eventos
 
@@ -127,4 +142,4 @@ Hay como máximo un `vista_consultada` por jornada y las filas solo se agregan (
 
 ## Borrado
 
-Ninguna relación borra en cascada: la base impide eliminar un registro que tenga datos dependientes. Además, no se pueden borrar las correcciones de elegibilidad, las jornadas `piloto` ni (desde la 0006) los seguimientos y eventos.
+Ninguna relación borra en cascada: la base impide eliminar un registro que tenga datos dependientes. Además, no se pueden borrar las correcciones de elegibilidad, las jornadas `piloto` ni (desde la 0006) los seguimientos y eventos, ni (desde la 0007) las observaciones y sus correcciones.

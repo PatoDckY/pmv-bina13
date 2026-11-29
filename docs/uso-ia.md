@@ -15,5 +15,8 @@
 | 2026-11-29 | Claude (chat) | Revisó las fases 1 a 3, detectó correcciones y redactó sus prompts | **Pendiente** | Revisar sus hallazgos, los prompts y las correcciones resultantes |
 | 2026-11-29 | Claude Code (Claude Sonnet 5.5) | Corte de palabras largas en celular (acción, motivos y notas), su prueba y la comprobación en el navegador con una base local desechable | **Pendiente** | Revisar la corrección en un celular real |
 | 2026-11-29 | Claude Code (Claude Sonnet 5.5), con consultas de solo lectura a Vercel y Neon | Plan de publicación, `vercel.json`, `npm run destino`, su prueba y la guía de publicación. Aprobamos el plan en el chat | **Pendiente** | Revisar la guía y los términos de Vercel; publicar y verificar |
+| 2026-11-29 | Claude (chat) | Revisó la publicación y redactó el prompt de dos correcciones y de la fase 4 (observación diaria) | **Pendiente** | Revisar sus hallazgos y el prompt |
+| 2026-11-29 | Claude Code (Claude Sonnet 5.5), con consultas de solo lectura a Neon y GitHub | Espacio perdido en la nota de los pedidos, su prueba y actualización de la guía de publicación con lo que se pudo comprobar | **Pendiente** | Revisar la guía y responder sus preguntas pendientes |
+| 2026-11-29 | Claude Code (Claude Sonnet 5.5) | Fase 4: propuesta de edición y reglas, migración 0007, observación diaria, pruebas, recorrido local y en navegador, y documentación. Aprobamos la propuesta en el chat | **Pendiente** | Revisar reglas, SQL, código y diseño; aplicar la 0007 y probar la fase |
 
 Completen la cuarta columna cuando hagan su revisión.

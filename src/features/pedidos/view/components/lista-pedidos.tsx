@@ -40,7 +40,7 @@ export function ListaPedidos({ pedidos, preparada, controles }: Props) {
             <Celda nombre="Cantidad">{p.cantidad ?? <Falta />}</Celda>
             <Celda nombre="Estado">{p.estado ? ETIQUETAS_ESTADO[p.estado] : <Falta />}</Celda>
             <Celda nombre="Actualizado">{p.actualizadoTexto ?? <Falta />}</Celda>
-            {p.nota && <p className="col-span-full text-sm wrap-anywhere">Nota:{p.nota}</p>}
+            {p.nota && <p className="col-span-full text-sm wrap-anywhere">Nota: {p.nota}</p>}
             <div className="col-span-full flex flex-wrap items-center gap-2 sm:justify-end">
               {controles.porBorrar === p.id ? (
                 <>

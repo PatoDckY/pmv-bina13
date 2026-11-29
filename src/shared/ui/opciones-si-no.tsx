@@ -3,13 +3,15 @@ type Props = {
   nombre: string;
   valor: boolean | null;
   elegir: (valor: boolean) => void;
+  // Para preguntas que pueden quedar sin dato: permite desmarcar.
+  quitar?: () => void;
 };
 
-export function OpcionesSiNo({ pregunta, nombre, valor, elegir }: Props) {
+export function OpcionesSiNo({ pregunta, nombre, valor, elegir, quitar }: Props) {
   return (
     <fieldset className="flex flex-wrap items-center justify-between gap-3">
       <legend className="float-left font-semibold">{pregunta}</legend>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {([true, false] as const).map((opcion) => (
           <label key={String(opcion)} className="opcion">
             <input
@@ -21,6 +23,16 @@ export function OpcionesSiNo({ pregunta, nombre, valor, elegir }: Props) {
             {opcion ? "Sí" : "No"}
           </label>
         ))}
+        {quitar && valor !== null && (
+          <button
+            type="button"
+            onClick={quitar}
+            aria-label={`Quitar respuesta: ${pregunta}`}
+            className="boton boton-secundario"
+          >
+            Quitar
+          </button>
+        )}
       </div>
     </fieldset>
   );

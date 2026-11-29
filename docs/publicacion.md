@@ -2,14 +2,44 @@
 
 Publicación en Vercel **para ensayar**. No se crean jornadas `piloto`.
 
-Estado: preparada en el código. Todavía no hay base de producción ni proyecto en Vercel.
+Estado: **publicada** en <https://pmv-green.vercel.app/>, **sin verificar** el recorrido. Hay una duda abierta sobre la base de producción.
+
+## Lo que se hizo (comprobado el 2026-11-29)
+
+Revisado solo con consultas de lectura, sin iniciar sesión en la aplicación.
+
+| Qué | Resultado |
+|---|---|
+| Dirección | `/` responde y muestra el inicio de sesión |
+| Rutas sin sesión | `/equipo` y `/encargado` llevan al inicio |
+| Despliegue | GitHub registra como correcto el despliegue de Vercel del commit `e034383` (13:53, hora de Ciudad de México) |
+| Proyecto en Vercel | `pmv`, equipo `escuela-2aca` |
+| Base nueva en Neon | `neon-purple-pebble`, creada desde la integración de Vercel (organización `Vercel: Escuela`), `us-east-2`, PostgreSQL 18 |
+| Contenido de esa base | **Sin las tablas de la aplicación ni el registro de migraciones.** Solo el esquema `neon_auth`, que la aplicación no usa |
+| Base de desarrollo | `pmv-bina13`, proyecto distinto |
+
+No existe un proyecto `pmv-bina13-prod`, el nombre que proponía esta guía.
+
+## Pendiente de confirmar
+
+Mientras la primera pregunta siga abierta, **no capturen datos en la dirección publicada**.
+
+1. ¿A qué base apunta `DATABASE_URL` en Vercel? La base nueva está vacía. Si apunta ahí, nadie puede iniciar sesión; si apunta a desarrollo, lo que se capture en la publicada se mezcla con las pruebas.
+2. ¿Se ejecutaron `db:migrate` y `semilla` en producción, y contra qué base?
+3. ¿Las variables de Vercel están solo en **Production**? La integración de Neon puede haber agregado las suyas en otros entornos.
+4. ¿`SESSION_SECRET` de producción es distinto al de desarrollo?
+5. ¿La región de las funciones aparece como `cle1`? `vercel.json` la pide.
+6. ¿Se probó el recorrido con `DEMO` (paso 5)?
+7. ¿Se revisó que el plan de Vercel admita este uso?
+
+La versión `0.4.0` necesita la migración `0007`: aplíquenla en la base de producción **antes** del push a `main`. En una base vacía, `db:migrate` aplica las 8 y después hace falta `semilla`.
 
 ## Entornos
 
 | | Desarrollo | Producción |
 |---|---|---|
 | Aplicación | Tu equipo, `npm run dev` | Vercel, rama `main` |
-| Base | Neon, proyecto `pmv-bina13` | Neon, proyecto aparte `pmv-bina13-prod` |
+| Base | Neon, proyecto `pmv-bina13` | Neon, proyecto aparte `neon-purple-pebble` (por confirmar que la aplicación lo use) |
 | Región | `us-east-2` (Ohio) | Base en `us-east-2`; funciones en `cle1` (Cleveland) |
 | Secretos | `.env.local` | Panel de Vercel, solo **Production** |
 
@@ -29,9 +59,11 @@ La base va en un proyecto aparte para que producción empiece vacía y tenga su 
 
 ## Primera publicación
 
+El proyecto de Vercel y una base ya existen. Quedan por completar o comprobar los pasos 2, 3 y 5, y las variables del paso 4.
+
 ### 1. Crear la base
 
-En la consola de Neon: **New project**, nombre `pmv-bina13-prod`, región **AWS US East 2 (Ohio)**, PostgreSQL **18**.
+Hecho desde la integración de Vercel: `neon-purple-pebble`. Si hay que crear otra: **New project** en Neon, región **AWS US East 2 (Ohio)**, PostgreSQL **18**.
 
 Anota el identificador del endpoint (empieza con `ep-`). Lo verás en la consola, en la rama del proyecto de producción.
 
@@ -56,7 +88,7 @@ npm run destino
 **Continúa solo si se cumplen las dos:**
 
 - `Origen` dice `variable de esta ventana`.
-- `Endpoint` es el de `pmv-bina13-prod` en la consola de Neon, no el de desarrollo.
+- `Endpoint` es el del proyecto de producción en la consola de Neon, no el de desarrollo.
 
 La variable solo vale en esa ventana y tiene prioridad sobre `.env.local`.
 
@@ -68,7 +100,7 @@ Repite `npm run destino` antes de cada uno.
 npm run db:migrate
 ```
 
-Comprueba en el editor SQL de Neon, en el proyecto de producción, que haya 7 migraciones:
+Comprueba en el editor SQL de Neon, en el proyecto de producción, que haya 8 migraciones (de la 0000 a la 0007):
 
 ```sql
 SELECT count(*) FROM drizzle.__drizzle_migrations;

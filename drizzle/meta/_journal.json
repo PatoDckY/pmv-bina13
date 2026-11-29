@@ -50,6 +50,13 @@
       "when": 1795976336382,
       "tag": "0006_seguimiento_y_consulta",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795983437004,
+      "tag": "0007_observacion_diaria",
+      "breakpoints": true
     }
   ]
 }

@@ -108,6 +108,19 @@ Formulario → registrarSeguimientoAccion → seguimientos
 - En escritorio la lista va a la izquierda y el formulario acompaña a la derecha. En pantallas angostas el formulario queda debajo y se desplaza a la vista al elegir.
 - El equipo ve la consulta y los seguimientos en `/equipo/jornadas/[id]`.
 
+## Observación diaria (X01)
+
+| Ruta | Contenido |
+|---|---|
+| `/equipo/jornadas/[id]/observacion` | Formulario o registro revisado, junto a la consulta y los seguimientos del sistema |
+
+- Solo el rol `equipo`: la página, las acciones y el servicio lo exigen. Las consultas del encargado no leen estas tablas.
+- Cada escritura toca una tabla; no hace falta `db.batch`.
+- **Versiones:** el borrador se guarda solo si `actualizada_en` sigue siendo la que se estaba editando. Una corrección se guarda solo si su número está libre.
+- La base pone las horas e impide editar lo revisado y borrar (disparadores de la 0007).
+- Lo que registró el sistema se muestra al lado y no llena ningún campo.
+- Los datos faltantes se calculan con una regla del Model; no se calcula uso completo.
+
 ## Carpetas
 
 ```text
@@ -124,7 +137,7 @@ src/
   shared/lib                           fechas, textos y envío de formularios
 drizzle/                               migraciones generadas
 scripts/                               semilla de negocios y usuarios del equipo
-tests/                                 pruebas (apoyo/, acceso/, jornadas/, seguimientos/, db/, recorrido/)
+tests/                                 pruebas (apoyo/, acceso/, jornadas/, seguimientos/, observaciones/, db/, recorrido/)
 docs/                                  documentación
 ```
 

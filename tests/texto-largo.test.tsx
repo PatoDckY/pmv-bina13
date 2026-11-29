@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { Correcciones } from "@/features/jornadas/view/components/correcciones";
 import { FichaJornada } from "@/features/jornadas/view/components/ficha-jornada";
+import { ObservacionRevisada } from "@/features/observaciones/view/components/observacion-revisada";
 import { ListaPedidos } from "@/features/pedidos/view/components/lista-pedidos";
 import { Historial } from "@/features/seguimientos/view/components/historial";
 
@@ -76,5 +77,59 @@ describe("palabras largas sin espacios", () => {
     for (const vista of vistas) {
       expect(claseDe(renderToStaticMarkup(vista))).toContain("wrap-anywhere");
     }
+  });
+
+  it("los textos de la observación se parten y no se recortan", () => {
+    const datos = {
+      consulta: null,
+      folio: null,
+      ayuda: "navegacion",
+      pasoAyuda: LARGA,
+      minutosPreparacion: null,
+      minutosCorreccion: null,
+      minutosPermisos: null,
+      fallaAcceso: null,
+      incidente: LARGA,
+      explicacion: LARGA,
+    } as const;
+    const html = renderToStaticMarkup(
+      <ObservacionRevisada
+        observacion={{
+          datos,
+          version: "",
+          guardadaTexto: "hoy",
+          revisadaTexto: "hoy",
+          correcciones: [{ numero: 1, datos, motivo: LARGA, registradaTexto: "hoy" }],
+        }}
+        controles={{ abierta: false } as never}
+      />,
+    ).replaceAll("<!-- -->", "");
+    // Cada elemento que contiene el texto debe poder partirlo.
+    const clases = [...html.matchAll(new RegExp(`class="([^"]*)">[^<]*${LARGA}`, "g"))];
+
+    expect(clases).toHaveLength(7);
+    for (const [, clase] of clases) expect(clase).toContain("wrap-anywhere");
+  });
+
+  it("la nota se separa de su etiqueta", () => {
+    const html = renderToStaticMarkup(
+      <ListaPedidos
+        preparada
+        pedidos={[
+          {
+            id: "p",
+            folio: "A-1",
+            cantidad: null,
+            estado: null,
+            nota: "sin dato",
+            actualizadoTexto: null,
+            actualizadoLocal: "",
+          },
+        ]}
+        controles={{} as never}
+      />,
+    );
+
+    expect(html.replaceAll("<!-- -->", "")).toContain("Nota: sin dato");
   });
 });

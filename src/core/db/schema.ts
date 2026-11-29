@@ -3,6 +3,7 @@
 // Los imports son relativos para que drizzle-kit los resuelva sin alias.
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   check,
   date,
@@ -98,7 +99,7 @@ export const jornadas = pgTable(
 
 // La elegibilidad original no se reescribe (lo impide un disparador, ver
 // drizzle/0001_*.sql). Cada corrección se anota aquí y no se edita ni se borra.
-// Los disparadores viven en las migraciones 0001, 0002, 0003, 0005 y 0006 de drizzle/.
+// Los disparadores viven en las migraciones 0001, 0002, 0003, 0005, 0006 y 0007 de drizzle/.
 export const correccionesElegibilidad = pgTable(
   "correcciones_elegibilidad",
   {
@@ -166,30 +167,85 @@ export const seguimientos = pgTable(
   ],
 );
 
-// Formato X01. Salvo la jornada, todo admite nulo: nulo no es cero ni "no".
+// Datos del formato X01, iguales en la observación y en sus correcciones. Todos
+// admiten nulo: nulo no es cero ni "no".
+const columnasX01 = () => ({
+  consulta: boolean("consulta"),
+  folio: boolean("folio"),
+  ayuda: tipoAyudaEnum("ayuda"),
+  pasoAyuda: text("paso_ayuda"),
+  minutosPreparacion: integer("minutos_preparacion"),
+  minutosCorreccion: integer("minutos_correccion"),
+  minutosPermisos: integer("minutos_permisos"),
+  fallaAcceso: boolean("falla_acceso"),
+  incidente: text("incidente"),
+  explicacion: text("explicacion"),
+});
+
+type ColumnasX01 = Record<keyof ReturnType<typeof columnasX01>, AnyPgColumn>;
+
+// Texto vacío (nulo) o con una letra o número y hasta 300 caracteres.
+const textoValido = (columna: AnyPgColumn) =>
+  sql`${columna} ~ '[[:alnum:]]' AND char_length(${columna}) <= 300`;
+
+const reglasX01 = (tabla: string, t: ColumnasX01) => [
+  check(
+    `${tabla}_minutos_en_rango`,
+    sql`${t.minutosPreparacion} BETWEEN 0 AND 1440 AND ${t.minutosCorreccion} BETWEEN 0 AND 1440 AND ${t.minutosPermisos} BETWEEN 0 AND 1440`,
+  ),
+  check(`${tabla}_paso_valido`, textoValido(t.pasoAyuda)),
+  check(`${tabla}_incidente_valido`, textoValido(t.incidente)),
+  check(`${tabla}_explicacion_valida`, textoValido(t.explicacion)),
+  // El paso solo se anota cuando hubo ayuda.
+  check(
+    `${tabla}_paso_solo_con_ayuda`,
+    sql`${t.pasoAyuda} IS NULL OR (${t.ayuda} IS NOT NULL AND ${t.ayuda} <> 'ninguna')`,
+  ),
+];
+
+// Observación diaria. Es borrador hasta revisarla; después no cambia. Los
+// disparadores de 0007 ponen las horas y protegen lo guardado.
 export const observaciones = pgTable(
   "observaciones",
   {
     jornadaId: uuid("jornada_id")
       .primaryKey()
       .references(() => jornadas.id),
-    consulta: boolean("consulta"),
-    folio: boolean("folio"),
-    ayuda: tipoAyudaEnum("ayuda"),
-    pasoAyuda: text("paso_ayuda"),
-    minutosPreparacion: integer("minutos_preparacion"),
-    minutosCorreccion: integer("minutos_correccion"),
-    minutosPermisos: integer("minutos_permisos"),
-    fallaAcceso: boolean("falla_acceso"),
-    incidente: text("incidente"),
-    explicacion: text("explicacion"),
+    ...columnasX01(),
     revisadaEn: momento("revisada_en"),
+    // Versión guardada: evita pisar lo que otra persona acaba de guardar.
+    actualizadaEn: momento("actualizada_en").notNull().defaultNow(),
   },
   (t) => [
+    ...reglasX01("observaciones", t),
+    // Revisar con datos faltantes exige explicarlos.
     check(
-      "observaciones_minutos_no_negativos",
-      sql`${t.minutosPreparacion} >= 0 AND ${t.minutosCorreccion} >= 0 AND ${t.minutosPermisos} >= 0`,
+      "observaciones_revision_explicada",
+      sql`${t.revisadaEn} IS NULL OR ${t.explicacion} IS NOT NULL OR (${t.consulta} IS NOT NULL AND ${t.folio} IS NOT NULL AND ${t.ayuda} IS NOT NULL AND ${t.minutosPreparacion} IS NOT NULL AND ${t.minutosCorreccion} IS NOT NULL AND ${t.minutosPermisos} IS NOT NULL AND ${t.fallaAcceso} IS NOT NULL)`,
     ),
+  ],
+);
+
+// Cada corrección guarda todos los datos como debieron quedar. El original no
+// cambia y las correcciones no se editan ni se borran.
+export const correccionesObservacion = pgTable(
+  "correcciones_observacion",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    jornadaId: uuid("jornada_id")
+      .notNull()
+      .references(() => observaciones.jornadaId),
+    numero: integer("numero").notNull(),
+    ...columnasX01(),
+    motivo: text("motivo").notNull(),
+    creadoEn: momento("creado_en").notNull().defaultNow(),
+  },
+  (t) => [
+    // También impide que dos personas corrijan a la vez la misma versión.
+    unique("correcciones_observacion_numero").on(t.jornadaId, t.numero),
+    check("correcciones_observacion_numero_positivo", sql`${t.numero} >= 1`),
+    check("correcciones_observacion_motivo_valido", textoValido(t.motivo)),
+    ...reglasX01("correcciones_observacion", t),
   ],
 );
 

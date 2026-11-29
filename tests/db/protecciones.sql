@@ -61,7 +61,6 @@ INSERT INTO jornadas (id, negocio_id, fecha, origen, elegible, version_app) VALU
 INSERT INTO pedidos (id, jornada_id, folio, nota_faltante) VALUES
 	('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-00000000000a', 'F-1', 'sin dato'),
 	('00000000-0000-0000-0000-0000000000f2', '00000000-0000-0000-0000-00000000000b', 'F-1', 'sin dato');
-INSERT INTO observaciones (jornada_id) VALUES ('00000000-0000-0000-0000-00000000000a');
 INSERT INTO correcciones_elegibilidad (jornada_id, elegible_corregido, motivo) VALUES
 	('00000000-0000-0000-0000-00000000000a', false, 'prueba');
 
@@ -74,6 +73,8 @@ INSERT INTO pedidos (id, jornada_id, folio, cantidad, estado, actualizado_en, no
 	('00000000-0000-0000-0000-000000000053', '00000000-0000-0000-0000-00000000000f', 'S-3', NULL, NULL, NULL, 'sin dato'),
 	('00000000-0000-0000-0000-000000000054', '00000000-0000-0000-0000-00000000000f', 'S-4', 1, 'sin_confirmar', now(), NULL);
 UPDATE jornadas SET preparada_en = now() WHERE id = '00000000-0000-0000-0000-00000000000f';
+-- Borrador de observación de la jornada "f".
+INSERT INTO observaciones (jornada_id) VALUES ('00000000-0000-0000-0000-00000000000f');
 
 -- Un acceso existente, para probar usuarios repetidos y cambios.
 INSERT INTO accesos (id, rol, usuario, hash_clave) VALUES
@@ -96,11 +97,11 @@ SELECT pg_temp.probar('jornada repetida (negocio, fecha, origen)',
 	$q$INSERT INTO jornadas (negocio_id, fecha, origen, elegible, version_app) VALUES ('00000000-0000-0000-0000-000000000001', '2000-01-01', 'demo', true, 'prueba')$q$,
 	'jornadas_negocio_fecha_origen');
 SELECT pg_temp.probar('segunda observación de la jornada',
-	format('INSERT INTO observaciones (jornada_id) VALUES (%L)', :ja), 'observaciones_pkey');
+	format('INSERT INTO observaciones (jornada_id) VALUES (%L)', '00000000-0000-0000-0000-00000000000f'), 'observaciones_pkey');
 SELECT pg_temp.probar('cantidad cero',
 	format('UPDATE pedidos SET cantidad = 0 WHERE id = %L', :pa), 'pedidos_cantidad_positiva');
 SELECT pg_temp.probar('minutos negativos',
-	format('UPDATE observaciones SET minutos_permisos = -1 WHERE jornada_id = %L', :ja), 'observaciones_minutos_no_negativos');
+	format('UPDATE observaciones SET minutos_permisos = -1 WHERE jornada_id = %L', '00000000-0000-0000-0000-00000000000f'), 'observaciones_minutos_en_rango');
 -- ---------- 0001: la elegibilidad no se reescribe
 SELECT pg_temp.probar('cambiar elegible',
 	format('UPDATE jornadas SET elegible = false WHERE id = %L', :ja), '');
@@ -331,6 +332,109 @@ SELECT pg_temp.probar('otro tipo de evento en la misma jornada',
 SELECT pg_temp.probar('editar un evento', $q$UPDATE eventos SET creado_en = now() - interval '1 day'$q$, 'eventos_inmutables');
 SELECT pg_temp.probar('borrar un evento', $q$DELETE FROM eventos$q$, 'eventos_inmutables');
 SELECT pg_temp.probar('vaciar los eventos', $q$TRUNCATE eventos$q$, 'eventos_sin_vaciado');
+
+-- ---------- 0007: observación en borrador (jornada "f")
+\set jf '''00000000-0000-0000-0000-00000000000f'''
+\set jg '''00000000-0000-0000-0000-000000000010'''
+INSERT INTO jornadas (id, negocio_id, fecha, origen, elegible, version_app) VALUES
+	(:jg, '00000000-0000-0000-0000-000000000001', '2000-01-05', 'demo', true, 'prueba');
+UPDATE jornadas SET preparada_en = now() WHERE id = :jg;
+
+SELECT pg_temp.probar('observación de una jornada sin preparar',
+	$q$INSERT INTO observaciones (jornada_id) VALUES ('00000000-0000-0000-0000-00000000000c')$q$, 'observaciones_jornada_sin_preparar');
+SELECT pg_temp.probar('observación vacía de una jornada preparada',
+	format('INSERT INTO observaciones (jornada_id) VALUES (%L)', :jg));
+SELECT pg_temp.probar('cambiar la observación de jornada',
+	format('UPDATE observaciones SET jornada_id = %L WHERE jornada_id = %L', :jg, :jf), 'observaciones_jornada_fija');
+SELECT pg_temp.probar('borrar un borrador',
+	format('DELETE FROM observaciones WHERE jornada_id = %L', :jf), 'observaciones_sin_borrado');
+
+SELECT pg_temp.probar(c.col || ' = ' || v.n,
+	format('UPDATE observaciones SET %I = %s WHERE jornada_id = %L', c.col, v.n, :jf), v.esperado)
+FROM (VALUES ('minutos_preparacion'), ('minutos_correccion'), ('minutos_permisos')) AS c(col),
+	(VALUES (0, NULL), (1440, NULL), (-1, 'observaciones_minutos_en_rango'), (1441, 'observaciones_minutos_en_rango')) AS v(n, esperado);
+
+SELECT pg_temp.probar(c.col || ' ' || v.nombre,
+	format('UPDATE observaciones SET ayuda = %L, %I = %L WHERE jornada_id = %L', 'navegacion', c.col, v.t, :jf),
+	CASE WHEN v.valido THEN NULL ELSE c.restriccion END)
+FROM (VALUES ('paso_ayuda', 'observaciones_paso_valido'), ('incidente', 'observaciones_incidente_valido'),
+		('explicacion', 'observaciones_explicacion_valida')) AS c(col, restriccion),
+	(VALUES ('de un carácter', 'a', true), ('de 300 caracteres', repeat('ñ', 300), true),
+		('de 301 caracteres', repeat('a', 301), false), ('vacío', '', false), ('de solo signos', '...', false),
+		('invisible', U&'\200B', false)) AS v(nombre, t, valido);
+
+SELECT pg_temp.probar('paso con ayuda ' || v.nombre,
+	format('UPDATE observaciones SET ayuda = %L, paso_ayuda = %L WHERE jornada_id = %L', v.ayuda, 'Paso 2', :jf), v.esperado)
+FROM (VALUES ('de navegación', 'navegacion', NULL), ('de decisión dictada', 'decision_dictada', NULL),
+	('ninguna', 'ninguna', 'observaciones_paso_solo_con_ayuda'), ('sin dato', NULL, 'observaciones_paso_solo_con_ayuda')) AS v(nombre, ayuda, esperado);
+
+-- ---------- 0007: revisar
+SELECT pg_temp.probar('revisar completa y sin explicación',
+	format($q$UPDATE observaciones SET consulta = true, folio = false, ayuda = 'ninguna', minutos_preparacion = 0,
+		minutos_correccion = 0, minutos_permisos = 0, falla_acceso = false, revisada_en = now() WHERE jornada_id = %L$q$, :jf));
+SELECT pg_temp.probar('revisar sin datos ni explicación',
+	format('UPDATE observaciones SET revisada_en = now() WHERE jornada_id = %L', :jf), 'observaciones_revision_explicada');
+SELECT pg_temp.probar('revisar con un solo faltante sin explicación',
+	format($q$UPDATE observaciones SET consulta = true, folio = false, ayuda = 'ninguna', minutos_preparacion = 0,
+		minutos_correccion = 0, minutos_permisos = 0, revisada_en = now() WHERE jornada_id = %L$q$, :jf),
+	'observaciones_revision_explicada');
+SELECT pg_temp.probar('revisar con faltantes explicados',
+	format('UPDATE observaciones SET explicacion = %L, revisada_en = now() WHERE jornada_id = %L', 'No se midió', :jf));
+SELECT pg_temp.probar('la base pone las horas, no quien escribe',
+	format($q$DO $v$ DECLARE r record; antes timestamptz; BEGIN
+		SELECT actualizada_en INTO antes FROM observaciones WHERE jornada_id = %1$L;
+		UPDATE observaciones SET explicacion = 'x', revisada_en = '1999-01-01', actualizada_en = '1999-01-01'
+		WHERE jornada_id = %1$L RETURNING * INTO r;
+		IF r.actualizada_en <= antes OR r.revisada_en <> r.actualizada_en
+			OR r.actualizada_en <> date_trunc('milliseconds', r.actualizada_en) THEN
+			RAISE EXCEPTION USING ERRCODE = '23514';
+		END IF;
+	END $v$$q$, :jf));
+
+-- Una observación revisada que se queda, en la jornada "g".
+INSERT INTO observaciones (jornada_id, explicacion, revisada_en) VALUES (:jg, 'Sin datos', now());
+
+SELECT pg_temp.probar('revisada: ' || v.nombre,
+	format('UPDATE observaciones SET %s WHERE jornada_id = %L', v.cambio, :jg), 'observaciones_revisada_fija')
+FROM (VALUES ('editar un dato', 'consulta = true'), ('quitar la revisión', 'revisada_en = NULL'),
+	('cambiar la hora de revisión', 'revisada_en = now()'), ('reescribir lo mismo', 'explicacion = explicacion')) AS v(nombre, cambio);
+SELECT pg_temp.probar('borrar una revisada',
+	format('DELETE FROM observaciones WHERE jornada_id = %L', :jg), 'observaciones_sin_borrado');
+SELECT pg_temp.probar('vaciar las observaciones', 'TRUNCATE observaciones CASCADE', 'observaciones_sin_vaciado');
+
+-- ---------- 0007: correcciones
+\set alta 'INSERT INTO correcciones_observacion (jornada_id, numero, motivo) VALUES (%L, %s, %L)'
+SELECT pg_temp.probar('corregir un borrador',
+	format(:'alta', :jf, 1, 'prueba'), 'correcciones_observacion_sin_revisar');
+SELECT pg_temp.probar('corregir una jornada sin observación',
+	format(:'alta', :ja, 1, 'prueba'), 'correcciones_observacion_jornada_id_observaciones_jornada_id_fk');
+SELECT pg_temp.probar('corregir una revisada', format(:'alta', :jg, 1, 'prueba'));
+SELECT pg_temp.probar('corrección número cero', format(:'alta', :jg, 0, 'prueba'), 'correcciones_observacion_numero_positivo');
+SELECT pg_temp.probar('motivo de corrección de observación ' || v.nombre,
+	format(:'alta', :jg, 1, v.m), 'correcciones_observacion_motivo_valido')
+FROM (VALUES ('vacío', ''), ('de solo signos', '--'), ('invisible', U&'\200B'), ('de 301 caracteres', repeat('a', 301))) AS v(nombre, m);
+
+SELECT pg_temp.probar('corrección con ' || v.nombre,
+	format('INSERT INTO correcciones_observacion (jornada_id, numero, motivo, %s) VALUES (%L, 1, %L, %s)', v.cols, :jg, 'prueba', v.vals), v.esperado)
+FROM (VALUES
+	('minutos de más', 'minutos_permisos', '1441', 'correcciones_observacion_minutos_en_rango'),
+	('paso sin ayuda', 'paso_ayuda', $s$'Paso 2'$s$, 'correcciones_observacion_paso_solo_con_ayuda'),
+	('paso de solo signos', 'ayuda, paso_ayuda', $s$'navegacion', '..'$s$, 'correcciones_observacion_paso_valido'),
+	('incidente vacío', 'incidente', $s$''$s$, 'correcciones_observacion_incidente_valido'),
+	('explicación larga', 'explicacion', $s$repeat('a', 301)$s$, 'correcciones_observacion_explicacion_valida'),
+	('minutos en cero', 'minutos_permisos', '0', NULL)) AS v(nombre, cols, vals, esperado);
+
+INSERT INTO correcciones_observacion (jornada_id, numero, motivo, creado_en) VALUES (:jg, 1, 'prueba', '1999-01-01');
+SELECT pg_temp.probar('la base pone la hora de la corrección',
+	$q$DO $v$ BEGIN IF EXISTS (SELECT 1 FROM correcciones_observacion WHERE creado_en < now()) THEN RAISE EXCEPTION USING ERRCODE = '23514'; END IF; END $v$$q$);
+SELECT pg_temp.probar('dos correcciones con el mismo número', format(:'alta', :jg, 1, 'otra'), 'correcciones_observacion_numero');
+SELECT pg_temp.probar('segunda corrección', format(:'alta', :jg, 2, 'otra'));
+SELECT pg_temp.probar('editar una corrección de observación',
+	$q$UPDATE correcciones_observacion SET motivo = 'otro'$q$, 'correcciones_observacion_inmutables');
+SELECT pg_temp.probar('borrar una corrección de observación',
+	'DELETE FROM correcciones_observacion', 'correcciones_observacion_inmutables');
+SELECT pg_temp.probar('vaciar las correcciones de observación',
+	'TRUNCATE correcciones_observacion', 'correcciones_observacion_sin_vaciado');
 
 \o
 \echo

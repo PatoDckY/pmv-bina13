@@ -1,6 +1,6 @@
 # Reglas de negocio
 
-Las reglas de **acceso**, de **captura de jornadas y pedidos** y de **consulta y seguimiento** están programadas. Las de uso completo e indicadores están **documentadas, no programadas**.
+Las reglas de **acceso**, de **captura de jornadas y pedidos**, de **consulta y seguimiento** y de **observación diaria** están programadas. Las de uso completo e indicadores están **documentadas, no programadas**.
 
 ## Acceso
 
@@ -81,6 +81,22 @@ Para el experimento: si un encargado no puede entrar en una jornada elegible (ta
 - La hora indica que la pantalla **se mostró**, no que se leyó.
 - Si el envío falla, queda **faltante**; se vuelve a intentar al abrir la vista otra vez.
 
+## Observación diaria (X01)
+
+- Solo el equipo, desde una jornada **preparada**, sea o no elegible. Una por jornada.
+- Campos: consultó, identificó folio pendiente, tipo de ayuda, paso donde se ayudó, minutos de preparación, corrección y permisos, falla de acceso, incidente y explicación.
+- Nada viene elegido y una respuesta se puede quitar. Lo vacío queda **faltante**, nunca «no» ni cero. El cero sí es un valor.
+- Faltantes posibles: consultó, folio, ayuda, los tres minutos y falla de acceso.
+- Minutos: enteros de 0 a 1440. Textos: al menos una letra o un número, hasta 300 caracteres; no se recortan.
+- El paso solo se anota si la ayuda es de navegación o decisión dictada.
+- Incidente vacío significa sin dato; si no hubo, se escribe «Ninguno».
+- Es **borrador** hasta marcarla como revisada. Revisar con faltantes exige explicación.
+- **Revisada no se edita.** Un error se anota con una corrección: motivo y todos los datos como debieron quedar. El original no cambia y las correcciones no se editan ni se borran.
+- Ninguna observación se borra.
+- Si otra persona guardó antes, no se pisa: se avisa y hay que partir de lo nuevo.
+- La primera consulta y los seguimientos del sistema se muestran solo para consulta.
+- El encargado no la ve ni puede llamarla.
+
 ## Uso completo
 
 Se cumplen todas:
@@ -124,12 +140,19 @@ Un dato perdido es "faltante": nunca se convierte en éxito ni en fracaso, y vue
 | La contraseña se guarda como hash scrypt, nunca vacía ni en texto (0004) | `accesos_hash_clave_valido` |
 | Intentos no negativos y versión de sesión desde 1 (0004) | `accesos_intentos_no_negativos`, `accesos_version_sesion_positiva` |
 | Cantidad mayor que cero, si existe | `pedidos_cantidad_positiva` |
-| Minutos no negativos, si existen | `observaciones_minutos_no_negativos` |
+| Minutos de 0 a 1440, si existen (0007) | `observaciones_minutos_en_rango` |
 | La acción tiene al menos una letra o número y hasta 300 caracteres (0006) | `seguimientos_accion_valida` |
 | Solo se sigue un pedido pendiente o sin confirmar de una jornada preparada; se copia su estado (0006) | disparador `seguimientos_alta_valida`, `seguimientos_estado_abierto` |
 | Los seguimientos no se editan, borran ni vacían (0006) | disparadores `seguimientos_inmutables`, `seguimientos_sin_vaciado` |
 | Una sola primera consulta por jornada (0006) | índice `eventos_primera_consulta` |
 | Los eventos no se editan, borran ni vacían (0006) | disparadores `eventos_inmutables`, `eventos_sin_vaciado` |
+| Textos de la observación con letra o número y hasta 300 (0007) | `observaciones_paso_valido`, `observaciones_incidente_valido`, `observaciones_explicacion_valida` |
+| El paso solo con ayuda (0007) | `observaciones_paso_solo_con_ayuda` |
+| Revisar con faltantes exige explicación (0007) | `observaciones_revision_explicada` |
+| Observación solo de jornada preparada, sin cambiar de jornada, revisada fija y horas puestas por la base (0007) | disparador `observaciones_validas` |
+| Las observaciones no se borran ni vacían (0007) | disparadores `observaciones_sin_borrado`, `observaciones_sin_vaciado` |
+| Correcciones con motivo, número único y las mismas reglas de datos (0007) | restricciones `correcciones_observacion_*` |
+| Solo se corrige lo revisado; las correcciones no se editan, borran ni vacían (0007) | disparadores `correcciones_observacion_alta_valida`, `correcciones_observacion_inmutables`, `correcciones_observacion_sin_vaciado` |
 | Elegibilidad, motivo y hora de registro no se reescriben | disparador `jornadas_elegibilidad_inmutable` |
 | El motivo de una corrección tiene al menos una letra o número (0005) | `correcciones_elegibilidad_motivo_no_vacio` |
 | Las jornadas `piloto` no se borran (0003) | disparador `jornadas_piloto_sin_borrado` |
@@ -146,7 +169,7 @@ Un dato perdido es "faltante": nunca se convierte en éxito ni en fracaso, y vue
 
 La marca indica la migración que agregó o cambió la regla.
 
-Todas están aplicadas en la base de desarrollo (2026-11-29) y se probaron allí con datos `demo` y `ensayo` que no se guardaron. Las reglas sobre jornadas `piloto` (solo de hoy, nunca `DEMO`, sin borrado) solo se probaron en local; en la base de desarrollo se revisó que estén definidas.
+Las reglas anteriores a la 0007 están aplicadas en la base de desarrollo (2026-11-29); **las de la 0007 solo se han probado en local**. Las anteriores se probaron allí con datos `demo` y `ensayo` que no se guardaron. Las reglas sobre jornadas `piloto` (solo de hoy, nunca `DEMO`, sin borrado) solo se probaron en local; en la base de desarrollo se revisó que estén definidas.
 
 `npm run test:db` comprueba las protecciones y `npm run test:recorrido` el recorrido de la aplicación.
 
@@ -189,6 +212,11 @@ Consecuencias que la aplicación debe respetar:
 | Lista del encargado | Botón **Actualizar** |
 | Textos largos | Motivos y notas avisan en lugar de recortarse |
 | Versión | `0.3.0` desde la fase 3 |
+| Observación revisada | No se edita; correcciones completas con motivo |
+| Revisar con faltantes | Permitido, con explicación obligatoria |
+| Incidente vacío | Sin dato; «Ninguno» si no hubo |
+| Guardados simultáneos | Se rechaza la versión vieja |
+| Versión | `0.4.0` desde la fase 4 |
 
 ## Decisiones pendientes (revisar con el asesor)
 
@@ -197,3 +225,4 @@ Consecuencias que la aplicación debe respetar:
 3. **Indicadores.** Denominador de la protección de carga y del diagnóstico (todas las jornadas o solo las elegibles) y desde cuándo corre la ventana de 2 semanas.
 4. **Jornada `piloto` registrada por error.** Cómo se excluye del cálculo sin borrarla.
 5. **Bloqueo en un piloto.** Quien conozca un usuario puede bloquearlo 15 minutos con intentos fallidos. Definir cómo se anota si ocurre en una jornada.
+6. **Corrección de la observación.** ¿El cálculo usa el registro revisado o la última corrección? ¿Cuenta un borrador sin revisar?

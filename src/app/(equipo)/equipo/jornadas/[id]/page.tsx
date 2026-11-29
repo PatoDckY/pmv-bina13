@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -46,6 +47,14 @@ async function Contenido({ params }: Pick<PageProps<"/equipo/jornadas/[id]">, "p
         <PrepararScreen key={`preparar-${jornada.id}`} jornadaId={jornada.id} aviso={aviso} />
       )}
       {jornada.preparada && <RevisionDelEquipo revision={revision} />}
+      {jornada.preparada && (
+        <Link
+          href={`/equipo/jornadas/${jornada.id}/observacion`}
+          className="boton boton-primario self-start"
+        >
+          Registrar la observación diaria
+        </Link>
+      )}
       <CorreccionesScreen
         key={`correcciones-${jornada.id}`}
         jornadaId={jornada.id}

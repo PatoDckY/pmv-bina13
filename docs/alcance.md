@@ -12,7 +12,7 @@ Probar la hipótesis del experimento EXP-01: el encargado utiliza un registro co
 | 2 | Encargado | Consultar pendientes | Programado (fase 3) |
 | 3 | Encargado | Elegir folio y registrar acción y responsable | Programado (fase 3) |
 | 4 | Sistema | Guardar el seguimiento; el pedido sigue pendiente hasta la verificación del negocio | Programado (fase 3) |
-| 5 | Equipo | Registrar la observación diaria (X01) | Pendiente |
+| 5 | Equipo | Registrar la observación diaria (X01) | Programado (fase 4) |
 | 6 | Equipo | Revisar indicadores y exportar CSV | Pendiente |
 
 ## Fuera de alcance
@@ -23,7 +23,15 @@ Pedidos de compradores, catálogo, GPS, pagos e integración con WhatsApp.
 
 Proyecto inicializado, carpetas, reglas de ESLint, variables de entorno validadas, esquema, migraciones, pruebas de la base y documentación.
 
-## Fase 3 (actual)
+## Fase 4 (actual)
+
+Incluye: observación diaria (X01) sobre una jornada preparada, borrador, revisión, correcciones y consulta de lo que registró el sistema.
+
+No incluye: uso completo, indicadores ni exportación. Tampoco jornadas piloto de prueba.
+
+Estado: probada en bases locales desechables y en el navegador con una base local. La migración 0007 **no** está aplicada en desarrollo ni en producción; la bina todavía no ha probado la fase.
+
+## Fase 3
 
 Incluye: vista del encargado con la jornada preparada de hoy, pedidos pendientes y sin confirmar, registro de seguimientos, registro de la primera consulta y revisión de ambos por el equipo.
 
