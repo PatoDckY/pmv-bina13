@@ -50,9 +50,20 @@ En Windows, si PowerShell no deja ejecutar `npm`, usa `npm.cmd` (no cambies la p
 3. ¿La región de las funciones aparece como `cle1`? `vercel.json` la pide.
 4. ¿Se revisó que el plan de Vercel admita este uso?
 
-## Versión 0.5.0 (sin publicar)
+## Versión 0.5.0 publicada (2026-11-29)
 
 Necesita la migración `0009`. La bina la aplicó en producción el 2026-11-29, antes del push; una lectura del esquema confirmó la tabla, sus restricciones y sus disparadores. El conteo del paso 3 (**10** migraciones) no se ha revisado.
+
+| Qué | Resultado | Cómo se comprobó |
+|---|---|---|
+| Despliegue del commit `4dafac2` | Correcto | Estado de Vercel en GitHub |
+| Sin sesión, indicadores y encargado llevan al inicio; el CSV redirige | Correcto | Consultas sin iniciar sesión |
+| **Indicadores** con sesión del equipo | «No calculable» | Reporte de la bina |
+| CSV descargado y abierto en Excel | **Sin confirmar** | |
+| Vista del encargado con la 0.5.0 | **Sin confirmar** | |
+| En celular | **Sin probar** | |
+
+No se creó ninguna jornada `piloto`.
 
 ## Entornos
 
