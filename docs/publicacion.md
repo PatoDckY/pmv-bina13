@@ -2,7 +2,7 @@
 
 Publicación en Vercel **para ensayar**. No se crean jornadas `piloto`.
 
-Estado: **publicada** en <https://pmv-green.vercel.app/>, **sin verificar** el recorrido. La base de producción está preparada; falta un despliegue que la use.
+Estado: **publicada** en <https://pmv-green.vercel.app/> con su propia base. Recorrido `demo` verificado en computadora; falta el celular.
 
 ## Primera revisión (2026-11-29, antes de separar la base)
 
@@ -26,21 +26,29 @@ No existe un proyecto `pmv-bina13-prod`, el nombre que proponía esta guía.
 2. La bina ejecutó `db:migrate` y `semilla` contra `neon-purple-pebble`. Una lectura confirmó las tablas, los disparadores y la regla de la 0008; la semilla la reportó la bina.
 3. En Vercel, la bina cambió `DATABASE_URL` a esa base, generó un `SESSION_SECRET` nuevo y dejó ambas variables solo en **Production** (antes también en Preview). No hay variables agregadas por la integración de Neon.
 
-Los valores nuevos se aplican **a partir del siguiente despliegue**. Falta comprobar que la publicada use la base nueva.
+## Versión 0.4.0 publicada y verificada (2026-11-29)
+
+| Qué | Resultado | Cómo se comprobó |
+|---|---|---|
+| Despliegue del commit `e176821` | Correcto | Estado de Vercel en GitHub |
+| Rutas sin sesión, incluida la observación | Llevan al inicio | Consultas sin iniciar sesión |
+| Base que usa el sitio | `neon-purple-pebble` | La bina entró con la contraseña de producción y la base se activó en ese momento |
+| Recorrido con `DEMO`, origen `demo`: acceso, jornada, pedido, preparación y seguimiento | Funcionó | Reporte de la bina |
+| El encargado no llega a `/equipo` | Funcionó | Reporte de la bina |
+| Observación: borrador, texto conservado, revisión y corrección | Funcionó | Reporte de la bina |
+| La vista del encargado no muestra la observación | Correcto | Captura de la bina |
+| **En celular** | **Sin probar** | |
+
+Los datos `demo` de esta prueba quedan en producción: no se pueden borrar. No se creó ninguna jornada `piloto`.
 
 En Windows, si PowerShell no deja ejecutar `npm`, usa `npm.cmd` (no cambies la política de ejecución). `db:migrate` terminó sin mostrar el mensaje de éxito aunque sí aplicó los cambios: compruébalo con la consulta del paso 3.
 
 ## Pendiente de confirmar
 
-Hasta verificar el siguiente despliegue, **no capturen datos en la publicada**.
-
-1. ¿La publicada entra con la contraseña de producción y no con la de desarrollo?
+1. ¿El recorrido funciona en un celular?
 2. ¿La consulta del paso 3 da 9 migraciones?
 3. ¿La región de las funciones aparece como `cle1`? `vercel.json` la pide.
-4. ¿Se probó el recorrido con `DEMO` (paso 5)?
-5. ¿Se revisó que el plan de Vercel admita este uso?
-
-La versión `0.4.0` necesita las migraciones `0007` y `0008`, ya aplicadas en la base de producción.
+4. ¿Se revisó que el plan de Vercel admita este uso?
 
 ## Entornos
 
@@ -67,7 +75,7 @@ La base va en un proyecto aparte para que producción empiece vacía y tenga su 
 
 ## Primera publicación
 
-El proyecto de Vercel y la base ya existen, y los pasos 1 a 4 se hicieron. Queda comprobar la región y el paso 5.
+Ya se hizo: los pasos 1 a 4, y el 5 en computadora. Quedan la región y el celular. Los pasos sirven si hay que repetirlo.
 
 ### 1. Crear la base
 

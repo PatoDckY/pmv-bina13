@@ -52,3 +52,4 @@
 | 2026-11-29 | 0.4.0 | Se aplicó la migración 0008 en la base de desarrollo. 11 de 11 casos en un bloque que se deshace, con una jornada `demo`; no quedó ningún dato | Dejar la base de desarrollo al día |
 | 2026-11-29 | 0.4.0 | La bina ejecutó `db:migrate` y `semilla` en la base de producción `neon-purple-pebble`. Las tablas y reglas se comprobaron con una lectura del esquema. El sitio publicado todavía no usa esa base | Separar producción de desarrollo |
 | 2026-11-29 | 0.4.0 | La bina apuntó `DATABASE_URL` de Vercel a la base de producción, generó un `SESSION_SECRET` nuevo y dejó ambas variables solo en Production | El sitio publicado usaba otra base |
+| 2026-11-29 | 0.4.0 | Publicada con la base de producción. La bina recorrió con `DEMO` y origen `demo` en computadora: equipo, encargado y observación; reportó que funcionó. Falta el celular. Sin jornadas piloto | Verificar la publicación |
