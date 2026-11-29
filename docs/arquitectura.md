@@ -79,23 +79,37 @@ Formulario → iniciarSesionAccion → sesion.service → acceso.repository → 
 - **Registro de errores:** las acciones y el cierre de sesión usan `core/errors/registro.ts`, que anota solo el tipo y el código. El mensaje de un error de consulta incluye los parámetros, entre ellos el hash. Los errores no capturados al cargar una página los registra Next.js completos; esas consultas son de lectura y no llevan hashes en sus parámetros.
 - **Dos barreras:** las páginas y acciones comprueban el rol con `exigirRol`; los servicios del panel lo vuelven a exigir.
 
+## Captura de jornadas y pedidos
+
+| Ruta | Contenido |
+|---|---|
+| `/equipo/jornadas` | Lista |
+| `/equipo/jornadas/nueva` | Formulario y resumen |
+| `/equipo/jornadas/[id]` | Datos, pedidos, preparación y correcciones |
+
+- Las reglas puras (`model/reglas.ts`) se usan en el formulario y **otra vez en el servidor**, con la fecha del servidor.
+- Los servicios exigen el rol `equipo` y comprueban que negocio, jornada y pedido existan y correspondan. Un identificador inválido en la dirección muestra «no existe».
+- Agregar o editar un pedido cambia dos tablas con `db.batch`: el pedido y `actualizada_en`. La segunda solo actúa si la jornada está preparada y el pedido quedó en ella.
+- Las condiciones se repiten dentro del SQL y en disparadores, porque sin transacciones interactivas algo puede cambiar entre la consulta y la escritura.
+- Las fechas se convierten con `Intl` a `America/Mexico_City` (`shared/lib/fecha.ts`), sin dependencias.
+
 ## Carpetas
 
 ```text
 src/
   app/(publico)                        inicio de sesión (/)
-  app/(equipo)/equipo                  panel de accesos
+  app/(equipo)/equipo                  accesos y jornadas
   app/(encargado)/encargado            página provisional
   features/<nombre>/                   model, actions, viewmodel, view/components
   core/auth                            contraseñas, token y cookie
   core/config                          entorno validado, versión y zona horaria
   core/db                              esquema y cliente de Drizzle
   core/errors                          errores de permiso, de uso y registro seguro
-  shared/ui                            encabezado y estado de carga
-  shared/lib                           vacía por ahora
+  shared/ui                            encabezado, navegación, opciones sí/no y carga
+  shared/lib                           fechas, textos y envío de formularios
 drizzle/                               migraciones generadas
 scripts/                               semilla de negocios y usuarios del equipo
-tests/                                 pruebas (apoyo/, acceso/, db/)
+tests/                                 pruebas (apoyo/, acceso/, jornadas/, db/, recorrido/)
 docs/                                  documentación
 ```
 

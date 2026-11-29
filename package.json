@@ -1,6 +1,6 @@
 {
   "name": "pmv",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "engines": {
     "node": "^22.12.0 || ^24.0.0"
@@ -13,6 +13,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:db": "node tests/db/ejecutar.mjs",
+    "test:recorrido": "node tests/recorrido/ejecutar.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "semilla": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/semilla.mts"

@@ -8,7 +8,7 @@ Probar la hipótesis del experimento EXP-01: el encargado utiliza un registro co
 
 | Paso | Quién | Qué | Estado |
 |---|---|---|---|
-| 1 | Equipo | Verificar elegibilidad y capturar folio, cantidad, estado y hora | Pendiente |
+| 1 | Equipo | Verificar elegibilidad y capturar folio, cantidad, estado y hora | Programado (fase 2) |
 | 2 | Encargado | Consultar pendientes | Pendiente |
 | 3 | Encargado | Elegir folio y registrar acción y responsable | Pendiente |
 | 4 | Sistema | Guardar el seguimiento; el pedido sigue pendiente hasta la verificación del negocio | Pendiente |
@@ -22,6 +22,14 @@ Pedidos de compradores, catálogo, GPS, pagos e integración con WhatsApp.
 ## Fase 0
 
 Proyecto inicializado, carpetas, reglas de ESLint, variables de entorno validadas, esquema, migraciones, pruebas de la base y documentación.
+
+## Fase 2 (actual)
+
+Incluye: navegación entre accesos y jornadas, lista y alta de jornadas, correcciones de elegibilidad, captura de pedidos y marca de preparada.
+
+No incluye: vista del encargado, seguimientos, observaciones, eventos, indicadores, exportación ni publicación. Tampoco borrar ni editar jornadas.
+
+Estado: la bina probó la fase en la base de desarrollo el 2026-11-29 y reportó que funcionó. Queda pendiente revisar las reglas, el código y el diseño.
 
 ## Fase 1
 

@@ -1,6 +1,6 @@
 # Reglas de negocio
 
-Las reglas de **acceso** están programadas. Las de jornadas, uso completo e indicadores están **documentadas, no programadas**; la base de datos solo protege las que se indican en su tabla.
+Las reglas de **acceso** y de **captura de jornadas y pedidos** están programadas. Las de uso completo e indicadores están **documentadas, no programadas**.
 
 ## Acceso
 
@@ -25,6 +25,33 @@ Para el experimento: si un encargado no puede entrar en una jornada elegible (ta
 - La elegibilidad se registra **antes** de mostrar la vista y no se reescribe. Una corrección se anota aparte.
 - Cada jornada guarda la versión de la aplicación y su origen: `demo`, `ensayo` o `piloto`. **Solo `piloto` cuenta en los resultados.**
 - Zona horaria: `America/Mexico_City`.
+
+## Captura de jornadas (equipo)
+
+- Solo el rol `equipo` captura jornadas, correcciones y pedidos. El encargado no puede.
+- La elegibilidad la calcula la aplicación con tres preguntas; las tres deben ser «sí». Se guarda el resultado, no cada respuesta.
+- Si no es elegible, el motivo es obligatorio. Si es elegible no se guarda motivo.
+- Antes de guardar se muestra un resumen: la jornada no se puede editar.
+- La fecha es hoy por defecto y nunca futura.
+- Una jornada `piloto` solo puede ser de hoy, nunca del negocio `DEMO` y requiere una confirmación aparte.
+- Cada jornada guarda la versión de la aplicación.
+- No hay dos jornadas con el mismo negocio, fecha y origen; la aplicación enlaza la existente.
+- Una corrección se agrega con motivo y queda en el historial. El original no cambia.
+
+## Captura de pedidos (equipo)
+
+- Folio: de 1 a 20 caracteres `A-Z`, `0-9` y guion. Las letras sin acento se convierten a mayúsculas; los espacios y otros símbolos se rechazan. Único por jornada.
+- Cantidad: entero de 1 a 9999.
+- Un dato que falta (cantidad, estado u hora) queda vacío, nunca cero, y exige una nota. Si no falta nada, no se guarda nota.
+- La hora de actualización se captura con día, en hora de Ciudad de México, y no puede ser futura.
+- Motivos y notas: al menos una letra o un número, hasta 300 caracteres, con aviso de no escribir datos personales.
+
+## Preparación
+
+- Antes de preparar se puede editar o borrar un pedido.
+- Después solo se agregan pedidos o se cambian cantidad, estado, hora y nota, y se actualiza `actualizada_en`. La preparación no se deshace.
+- Si una jornada elegible no tiene pedidos pendientes ni sin confirmar, se avisa al preparar. La elegibilidad no cambia.
+- Editar un pedido reemplaza el valor anterior: no queda historial.
 
 ## Uso completo
 
@@ -72,18 +99,24 @@ Un dato perdido es "faltante": nunca se convierte en éxito ni en fracaso, y vue
 | Minutos no negativos, si existen | `observaciones_minutos_no_negativos` |
 | La acción de seguimiento tiene al menos un carácter visible (0003) | `seguimientos_accion_no_vacia` |
 | Elegibilidad, motivo y hora de registro no se reescriben | disparador `jornadas_elegibilidad_inmutable` |
-| El motivo de una corrección tiene al menos un carácter visible (0003) | `correcciones_elegibilidad_motivo_no_vacio` |
+| El motivo de una corrección tiene al menos una letra o número (0005) | `correcciones_elegibilidad_motivo_no_vacio` |
 | Las jornadas `piloto` no se borran (0003) | disparador `jornadas_piloto_sin_borrado` |
 | Negocio, fecha, origen y versión de una jornada no se modifican (0002) | disparador `jornadas_identidad_inmutable` |
 | Las correcciones no se editan ni se borran (0002) | disparador `correcciones_elegibilidad_inmutables` |
 | La tabla de correcciones no se vacía (0002) | disparador `correcciones_elegibilidad_sin_vaciado` |
-| El folio tiene al menos un carácter visible (0002) | `pedidos_folio_no_vacio` |
+| Folio con formato `A-Z`, `0-9` y guion, de 1 a 20 (0005) | `pedidos_folio_valido` |
+| Motivo de jornada obligatorio si no es elegible y con letra o número (0005) | `jornadas_motivo_valido` |
+| Nota con letra o número (0005) | `pedidos_nota_valida` |
+| Nota obligatoria si falta cantidad, estado u hora (0005) | `pedidos_nota_si_falta_dato` |
+| Sin fechas futuras; `piloto` solo de hoy y nunca `DEMO` (0005) | disparador `jornadas_alta_valida` |
+| La preparación no se deshace (0005) | disparador `jornadas_preparacion_fija` |
+| Tras preparar no se borran pedidos ni cambian folio o jornada (0005) | disparador `pedidos_preparados_protegidos` |
 
 La marca indica la migración que agregó o cambió la regla.
 
-Todas están aplicadas en la base de desarrollo (2026-11-29) y se probaron allí con datos que no se guardaron. El borrado de una jornada `piloto` solo se probó en local.
+Todas están aplicadas en la base de desarrollo (2026-11-29) y se probaron allí con datos `demo` y `ensayo` que no se guardaron. Las reglas sobre jornadas `piloto` (solo de hoy, nunca `DEMO`, sin borrado) solo se probaron en local; en la base de desarrollo se revisó que estén definidas.
 
-`npm run test:db` comprueba todas estas protecciones.
+`npm run test:db` comprueba las protecciones y `npm run test:recorrido` el recorrido de la aplicación.
 
 Consecuencias que la aplicación debe respetar:
 
@@ -93,14 +126,11 @@ Consecuencias que la aplicación debe respetar:
 - Una corrección equivocada se resuelve agregando otra.
 - Quien administra la base puede desactivar los disparadores; protegen contra errores, no contra el administrador.
 
-## Validación pendiente: caracteres invisibles
+## Caracteres invisibles
 
-**La validación de folios debe rechazar también caracteres invisibles**, como el espacio de ancho cero (U+200B).
-
-- Hoy no ocurre: la base acepta un folio formado solo por U+200B. La prueba lo registra como limitación conocida.
-- Con la configuración regional de la base (`C.UTF-8`), `[:space:]` sí cubre el espacio, el tabulador y los saltos de línea, pero no U+200B.
-- La regla de la acción y del motivo (0003) usa el mismo criterio y tiene la misma limitación.
-- Falta decidir qué caracteres se rechazan, también cuando van mezclados con texto visible (un folio que se ve igual a otro y se considera distinto), y programarlo en el Model y en una migración nueva.
+- **Folios:** resuelto con la 0005 y en la aplicación; solo se aceptan `A-Z`, `0-9` y guion.
+- **Motivos y notas:** deben tener al menos una letra o un número, así que un texto solo invisible se rechaza. Pueden contener invisibles mezclados con texto.
+- **Acción de seguimiento:** pendiente; todavía acepta un texto formado solo por caracteres como U+200B.
 
 ## Decisiones tomadas (2026-11-25)
 
@@ -112,6 +142,14 @@ Consecuencias que la aplicación debe respetar:
 | Roles responsables | `encargado`, `mostrador`, `repartidor` |
 | `observaciones.folio` | Sí/no: identificó un folio pendiente |
 | `seguimientos.accion` | Texto libre; la interfaz avisará que no se escriban datos personales |
+
+## Decisiones tomadas (2026-11-29)
+
+| Tema | Decisión |
+|---|---|
+| Respuestas de elegibilidad | Se guarda solo el resultado y el motivo |
+| Reglas nuevas de captura | También protegidas en la base (migración 0005) |
+| Versión | `0.2.0` desde la fase 2 |
 
 ## Decisiones pendientes (revisar con el asesor)
 

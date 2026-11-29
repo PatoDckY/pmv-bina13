@@ -85,12 +85,19 @@ export const jornadas = pgTable(
     preparadaEn: momento("preparada_en"),
     actualizadaEn: momento("actualizada_en"),
   },
-  (t) => [unique("jornadas_negocio_fecha_origen").on(t.negocioId, t.fecha, t.origen)],
+  (t) => [
+    unique("jornadas_negocio_fecha_origen").on(t.negocioId, t.fecha, t.origen),
+    // Sin motivo solo si es elegible; si hay motivo, con una letra o un número.
+    check(
+      "jornadas_motivo_valido",
+      sql`(${t.motivo} IS NULL AND ${t.elegible}) OR (${t.motivo} IS NOT NULL AND ${t.motivo} ~ '[[:alnum:]]')`,
+    ),
+  ],
 );
 
 // La elegibilidad original no se reescribe (lo impide un disparador, ver
 // drizzle/0001_*.sql). Cada corrección se anota aquí y no se edita ni se borra.
-// Los disparadores viven en drizzle/0001_*.sql, 0002_*.sql y 0003_*.sql.
+// Los disparadores viven en las migraciones 0001, 0002, 0003 y 0005 de drizzle/.
 export const correccionesElegibilidad = pgTable(
   "correcciones_elegibilidad",
   {
@@ -104,7 +111,7 @@ export const correccionesElegibilidad = pgTable(
   },
   (t) => [
     index("correcciones_elegibilidad_jornada_idx").on(t.jornadaId),
-    check("correcciones_elegibilidad_motivo_no_vacio", sql`${t.motivo} ~ '[^[:space:]]'`),
+    check("correcciones_elegibilidad_motivo_no_vacio", sql`${t.motivo} ~ '[[:alnum:]]'`),
   ],
 );
 
@@ -125,8 +132,12 @@ export const pedidos = pgTable(
   (t) => [
     unique("pedidos_folio_por_jornada").on(t.jornadaId, t.folio),
     check("pedidos_cantidad_positiva", sql`${t.cantidad} > 0`),
-    // Exige al menos un carácter visible: rechaza "", espacios, tabuladores y saltos.
-    check("pedidos_folio_no_vacio", sql`${t.folio} ~ '[^[:space:]]'`),
+    check("pedidos_folio_valido", sql`${t.folio} ~ '^[A-Z0-9-]{1,20}$'`),
+    check("pedidos_nota_valida", sql`${t.notaFaltante} ~ '[[:alnum:]]'`),
+    check(
+      "pedidos_nota_si_falta_dato",
+      sql`(${t.cantidad} IS NOT NULL AND ${t.estado} IS NOT NULL AND ${t.actualizadoEn} IS NOT NULL) OR ${t.notaFaltante} IS NOT NULL`,
+    ),
   ],
 );
 

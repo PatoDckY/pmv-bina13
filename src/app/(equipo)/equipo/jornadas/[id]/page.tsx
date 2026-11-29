@@ -1,0 +1,60 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+
+import { exigirRol } from "@/features/acceso/model/sesion.service";
+import { obtenerJornada } from "@/features/jornadas/model/jornada.service";
+import { FichaJornada } from "@/features/jornadas/view/components/ficha-jornada";
+import { CorreccionesScreen } from "@/features/jornadas/view/correcciones.screen";
+import { PrepararScreen } from "@/features/jornadas/view/preparar.screen";
+import { listarPedidos } from "@/features/pedidos/model/pedido.service";
+import { avisoSinPendientes } from "@/features/pedidos/model/reglas";
+import { PedidosScreen } from "@/features/pedidos/view/pedidos.screen";
+import { Cargando } from "@/shared/ui/cargando";
+
+import { MarcoEquipo } from "../../marco";
+
+export const metadata: Metadata = { title: "Jornada · Seguimiento de pedidos" };
+
+async function Contenido({ params }: Pick<PageProps<"/equipo/jornadas/[id]">, "params">) {
+  const sesion = await exigirRol("equipo");
+  const { id } = await params;
+  const jornada = await obtenerJornada(sesion, id);
+  if (!jornada) notFound();
+
+  const pedidos = await listarPedidos(sesion, jornada.id);
+  const aviso = avisoSinPendientes(jornada.elegible, pedidos);
+
+  return (
+    <MarcoEquipo usuario={sesion.usuario} seccion="jornadas">
+      <h1 className="text-3xl font-bold">
+        <span className="font-mono">{jornada.negocio}</span>, {jornada.fechaTexto}
+      </h1>
+      <FichaJornada jornada={jornada} />
+      {jornada.preparada && aviso && <p className="aviso-atencion">{aviso}</p>}
+      {/* key: al cambiar de jornada no se conserva lo escrito en la anterior. */}
+      <PedidosScreen
+        key={`pedidos-${jornada.id}`}
+        jornadaId={jornada.id}
+        preparada={jornada.preparada}
+        pedidos={pedidos}
+      />
+      {!jornada.preparada && (
+        <PrepararScreen key={`preparar-${jornada.id}`} jornadaId={jornada.id} aviso={aviso} />
+      )}
+      <CorreccionesScreen
+        key={`correcciones-${jornada.id}`}
+        jornadaId={jornada.id}
+        historial={jornada.correcciones}
+      />
+    </MarcoEquipo>
+  );
+}
+
+export default function PaginaJornada({ params }: PageProps<"/equipo/jornadas/[id]">) {
+  return (
+    <Suspense fallback={<main className="mx-auto w-full max-w-4xl px-4"><Cargando /></main>}>
+      <Contenido params={params} />
+    </Suspense>
+  );
+}

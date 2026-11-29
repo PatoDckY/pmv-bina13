@@ -43,19 +43,24 @@ $$;
 -- Datos base
 INSERT INTO negocios (id, codigo, es_demo) VALUES
 	('00000000-0000-0000-0000-000000000001', 'DEMO', true),
-	('00000000-0000-0000-0000-000000000002', 'NEG-A', true);
+	('00000000-0000-0000-0000-000000000002', 'NEG-A', false);
 
 -- a: demo con datos. b: piloto con datos. c, d, e: sin datos dependientes.
 INSERT INTO jornadas (id, negocio_id, fecha, origen, elegible, version_app) VALUES
 	('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-000000000001', '2000-01-01', 'demo', true, 'prueba'),
-	('00000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-000000000001', '2000-01-01', 'piloto', true, 'prueba'),
+	('00000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-000000000002', (now() AT TIME ZONE 'America/Mexico_City')::date, 'piloto', true, 'prueba'),
 	('00000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-000000000001', '2000-01-02', 'demo', true, 'prueba'),
 	('00000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-000000000001', '2000-01-02', 'ensayo', true, 'prueba'),
-	('00000000-0000-0000-0000-00000000000e', '00000000-0000-0000-0000-000000000001', '2000-01-02', 'piloto', true, 'prueba');
+	('00000000-0000-0000-0000-00000000000e', '00000000-0000-0000-0000-000000000002', (now() AT TIME ZONE 'America/Mexico_City')::date, 'ensayo', true, 'prueba');
+-- La "e" es la piloto sin datos: se crea aparte porque comparte negocio y fecha con "b".
+DELETE FROM jornadas WHERE id = '00000000-0000-0000-0000-00000000000e';
+INSERT INTO negocios (id, codigo, es_demo) VALUES ('00000000-0000-0000-0000-000000000003', 'NEG-B', false);
+INSERT INTO jornadas (id, negocio_id, fecha, origen, elegible, version_app) VALUES
+	('00000000-0000-0000-0000-00000000000e', '00000000-0000-0000-0000-000000000003', (now() AT TIME ZONE 'America/Mexico_City')::date, 'piloto', true, 'prueba');
 
-INSERT INTO pedidos (id, jornada_id, folio) VALUES
-	('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-00000000000a', 'F-1'),
-	('00000000-0000-0000-0000-0000000000f2', '00000000-0000-0000-0000-00000000000b', 'F-1');
+INSERT INTO pedidos (id, jornada_id, folio, nota_faltante) VALUES
+	('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-00000000000a', 'F-1', 'sin dato'),
+	('00000000-0000-0000-0000-0000000000f2', '00000000-0000-0000-0000-00000000000b', 'F-1', 'sin dato');
 INSERT INTO observaciones (jornada_id) VALUES ('00000000-0000-0000-0000-00000000000a');
 INSERT INTO correcciones_elegibilidad (jornada_id, elegible_corregido, motivo) VALUES
 	('00000000-0000-0000-0000-00000000000a', false, 'prueba');
@@ -74,9 +79,9 @@ SET LOCAL client_min_messages = warning;
 
 -- ---------- 0000: restricciones básicas
 SELECT pg_temp.probar('folio válido',
-	format('INSERT INTO pedidos (jornada_id, folio) VALUES (%L, %L)', :ja, 'F-2'));
+	format('INSERT INTO pedidos (jornada_id, folio, nota_faltante) VALUES (%L, %L, ''sin dato'')', :ja, 'F-2'));
 SELECT pg_temp.probar('folio repetido en la jornada',
-	format('INSERT INTO pedidos (jornada_id, folio) VALUES (%L, %L)', :ja, 'F-1'), 'pedidos_folio_por_jornada');
+	format('INSERT INTO pedidos (jornada_id, folio, nota_faltante) VALUES (%L, %L, ''sin dato'')', :ja, 'F-1'), 'pedidos_folio_por_jornada');
 SELECT pg_temp.probar('jornada repetida (negocio, fecha, origen)',
 	$q$INSERT INTO jornadas (negocio_id, fecha, origen, elegible, version_app) VALUES ('00000000-0000-0000-0000-000000000001', '2000-01-01', 'demo', true, 'prueba')$q$,
 	'jornadas_negocio_fecha_origen');
@@ -116,9 +121,9 @@ SELECT pg_temp.probar('borrar una corrección',
 SELECT pg_temp.probar('vaciar las correcciones',
 	$q$TRUNCATE correcciones_elegibilidad$q$, 'correcciones_elegibilidad_sin_vaciado');
 SELECT pg_temp.probar('folio vacío',
-	format('INSERT INTO pedidos (jornada_id, folio) VALUES (%L, %L)', :ja, ''), 'pedidos_folio_no_vacio');
+	format('INSERT INTO pedidos (jornada_id, folio, nota_faltante) VALUES (%L, %L, ''sin dato'')', :ja, ''), 'pedidos_folio_valido');
 SELECT pg_temp.probar('folio con espacios, tabulador y saltos',
-	format('INSERT INTO pedidos (jornada_id, folio) VALUES (%L, %L)', :ja, E' \t\r\n'), 'pedidos_folio_no_vacio');
+	format('INSERT INTO pedidos (jornada_id, folio, nota_faltante) VALUES (%L, %L, ''sin dato'')', :ja, E' \t\r\n'), 'pedidos_folio_valido');
 
 -- ---------- 0003: acción y motivo con texto visible
 SELECT pg_temp.probar('acción válida',
@@ -148,7 +153,7 @@ SELECT pg_temp.probar('borrar jornada piloto sin datos',
 SELECT pg_temp.probar('borrar jornada piloto con datos',
 	$q$DELETE FROM jornadas WHERE id = '00000000-0000-0000-0000-00000000000b'$q$, 'jornadas_piloto_sin_borrado');
 SELECT pg_temp.probar('borrado en lote que incluye una piloto',
-	$q$DELETE FROM jornadas WHERE fecha = '2000-01-02'$q$, 'jornadas_piloto_sin_borrado');
+	$q$DELETE FROM jornadas WHERE id IN ('00000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-00000000000e')$q$, 'jornadas_piloto_sin_borrado');
 SELECT pg_temp.probar('cambiar piloto a demo para poder borrarla',
 	$q$UPDATE jornadas SET origen = 'demo' WHERE id = '00000000-0000-0000-0000-00000000000e'$q$, 'jornadas_identidad_inmutable');
 SELECT pg_temp.probar('vaciar jornadas en cascada',
@@ -199,10 +204,83 @@ SELECT pg_temp.probar('desactivar y bloquear un acceso',
 SELECT pg_temp.probar('valores iniciales de un acceso nuevo',
 	format('DO $v$ BEGIN IF NOT EXISTS (SELECT 1 FROM accesos WHERE id = %L AND activo AND version_sesion = 1 AND intentos_fallidos = 0 AND bloqueado_hasta IS NULL) THEN RAISE EXCEPTION USING ERRCODE = %L; END IF; END $v$', :acceso, '23514'));
 
--- ---------- Limitación conocida: los caracteres invisibles todavía se aceptan.
--- Cuando se corrija, estos casos deben pasar a esperar un rechazo.
-SELECT pg_temp.probar('LIMITACIÓN: folio de ancho cero (U+200B)',
-	format('INSERT INTO pedidos (jornada_id, folio) VALUES (%L, %L)', :ja, U&'\200B'));
+-- ---------- 0005: folios, motivos y notas
+\set demo '''00000000-0000-0000-0000-000000000001'''
+\set nega '''00000000-0000-0000-0000-000000000002'''
+\set pil '''00000000-0000-0000-0000-00000000000b'''
+
+SELECT pg_temp.probar('folio válido ' || v.f,
+	format('INSERT INTO pedidos (jornada_id, folio, nota_faltante) VALUES (%L, %L, %L)', :ja, v.f, 'sin dato'))
+FROM (VALUES ('A'), ('7'), ('AB-0012'), (repeat('Z', 20))) AS v(f);
+
+SELECT pg_temp.probar('folio ' || v.nombre,
+	format('INSERT INTO pedidos (jornada_id, folio, nota_faltante) VALUES (%L, %L, %L)', :ja, v.f, 'sin dato'),
+	'pedidos_folio_valido')
+FROM (VALUES ('en minúsculas', 'a-1'), ('con espacio', 'A 1'), ('con guion bajo', 'A_1'),
+	('con eñe', 'Ñ-1'), ('con acento', 'Á1'), ('de 21 caracteres', repeat('A', 21)),
+	('con salto al final', E'A1\n'), ('de ancho cero', U&'\200B'), ('mezclado con ancho cero', U&'A\200B1')) AS v(nombre, f);
+
+SELECT pg_temp.probar('motivo de jornada ' || v.nombre,
+	format('INSERT INTO jornadas (negocio_id, fecha, origen, elegible, motivo, version_app) VALUES (%L, %L, %L, false, %L, %L)', :demo, '2000-03-01', 'demo', v.m, 'prueba'),
+	'jornadas_motivo_valido')
+FROM (VALUES ('ausente si no es elegible', NULL), ('vacío', ''), ('solo signos', '...!?'), ('invisible', U&'\200B')) AS v(nombre, m);
+
+SELECT pg_temp.probar('jornada no elegible con motivo ' || v.m,
+	format('INSERT INTO jornadas (negocio_id, fecha, origen, elegible, motivo, version_app) VALUES (%L, %L, %L, false, %L, %L)', :demo, '2000-03-01', 'demo', v.m, 'prueba'))
+FROM (VALUES ('No abrió'), ('ñ'), ('3')) AS v(m);
+
+SELECT pg_temp.probar('corrección con motivo ' || v.nombre,
+	format('INSERT INTO correcciones_elegibilidad (jornada_id, elegible_corregido, motivo) VALUES (%L, true, %L)', :ja, v.m),
+	'correcciones_elegibilidad_motivo_no_vacio')
+FROM (VALUES ('de solo signos', '--'), ('invisible', U&'\200B')) AS v(nombre, m);
+
+SELECT pg_temp.probar('nota de solo signos',
+	format('UPDATE pedidos SET nota_faltante = %L WHERE id = %L', '??', :pa), 'pedidos_nota_valida');
+SELECT pg_temp.probar('quitar la nota si faltan datos',
+	format('UPDATE pedidos SET nota_faltante = NULL WHERE id = %L', :pa), 'pedidos_nota_si_falta_dato');
+SELECT pg_temp.probar('falta solo la hora y no hay nota',
+	format('INSERT INTO pedidos (jornada_id, folio, cantidad, estado) VALUES (%L, %L, 2, %L)', :ja, 'N-1', 'pendiente'),
+	'pedidos_nota_si_falta_dato');
+SELECT pg_temp.probar('pedido completo sin nota',
+	format('INSERT INTO pedidos (jornada_id, folio, cantidad, estado, actualizado_en) VALUES (%L, %L, 2, %L, now())', :ja, 'N-2', 'pendiente'));
+
+-- ---------- 0005: fechas y jornadas piloto
+SELECT pg_temp.probar('jornada con fecha futura',
+	format('INSERT INTO jornadas (negocio_id, fecha, origen, elegible, version_app) VALUES (%L, (now() AT TIME ZONE ''America/Mexico_City'')::date + 1, %L, true, %L)', :demo, 'demo', 'prueba'),
+	'jornadas_fecha_no_futura');
+SELECT pg_temp.probar('jornada ensayo de hoy para DEMO',
+	format('INSERT INTO jornadas (negocio_id, fecha, origen, elegible, version_app) VALUES (%L, (now() AT TIME ZONE ''America/Mexico_City'')::date, %L, true, %L)', :demo, 'ensayo', 'prueba'));
+SELECT pg_temp.probar('piloto de ayer',
+	format('INSERT INTO jornadas (negocio_id, fecha, origen, elegible, version_app) VALUES (%L, (now() AT TIME ZONE ''America/Mexico_City'')::date - 1, %L, true, %L)', :nega, 'piloto', 'prueba'),
+	'jornadas_piloto_solo_hoy');
+SELECT pg_temp.probar('piloto para DEMO',
+	format('INSERT INTO jornadas (negocio_id, fecha, origen, elegible, version_app) VALUES (%L, (now() AT TIME ZONE ''America/Mexico_City'')::date, %L, true, %L)', :demo, 'piloto', 'prueba'),
+	'jornadas_piloto_sin_demo');
+
+-- ---------- 0005: después de preparar (se prepara la jornada "a" solo en estos casos)
+SELECT pg_temp.probar('borrar un pedido antes de preparar',
+	format('DELETE FROM pedidos WHERE id = %L', :pa));
+SELECT pg_temp.probar('cambiar el folio antes de preparar',
+	format('UPDATE pedidos SET folio = %L WHERE id = %L', 'F-9', :pa));
+UPDATE jornadas SET preparada_en = now() WHERE id = :ja;
+SELECT pg_temp.probar('deshacer la preparación',
+	format('UPDATE jornadas SET preparada_en = NULL WHERE id = %L', :ja), 'jornadas_preparacion_fija');
+SELECT pg_temp.probar('cambiar la hora de preparación',
+	format('UPDATE jornadas SET preparada_en = now() - interval %L WHERE id = %L', '1 hour', :ja), 'jornadas_preparacion_fija');
+SELECT pg_temp.probar('actualizar actualizada_en ya preparada',
+	format('UPDATE jornadas SET actualizada_en = now() WHERE id = %L', :ja));
+SELECT pg_temp.probar('borrar un pedido ya preparada',
+	format('DELETE FROM pedidos WHERE id = %L', :pa), 'pedidos_preparada_sin_borrado');
+SELECT pg_temp.probar('cambiar el folio ya preparada',
+	format('UPDATE pedidos SET folio = %L WHERE id = %L', 'F-9', :pa), 'pedidos_preparada_folio_fijo');
+SELECT pg_temp.probar('sacar un pedido de la jornada preparada',
+	format('UPDATE pedidos SET jornada_id = %L WHERE id = %L', :pil, :pa), 'pedidos_preparada_folio_fijo');
+SELECT pg_temp.probar('meter un pedido a una jornada preparada',
+	format('UPDATE pedidos SET jornada_id = %L, folio = %L WHERE id = %L', :ja, 'F-8', '00000000-0000-0000-0000-0000000000f2'), 'pedidos_preparada_folio_fijo');
+SELECT pg_temp.probar('agregar un pedido ya preparada',
+	format('INSERT INTO pedidos (jornada_id, folio, nota_faltante) VALUES (%L, %L, %L)', :ja, 'F-7', 'sin dato'));
+SELECT pg_temp.probar('cambiar cantidad, estado, hora y nota ya preparada',
+	format('UPDATE pedidos SET cantidad = 3, estado = %L, actualizado_en = now(), nota_faltante = NULL WHERE id = %L', 'cerrado', :pa));
 
 \o
 \echo

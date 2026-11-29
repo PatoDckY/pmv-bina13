@@ -56,5 +56,5 @@ Detalle completo en `docs/reglas-negocio.md`.
 - Si algo falla, muestra el error real.
 - Versiones fijas, sin beta ni RC. Avisa antes de cambiar una.
 - El driver HTTP de Neon no admite transacciones interactivas: usa `db.batch`.
-- Antes de terminar: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:db`, `npm run build`.
+- Antes de terminar: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:db`, `npm run test:recorrido`, `npm run build`.
 - Registra los cambios en `docs/bitacora.md` y el apoyo de IA en `docs/uso-ia.md`.

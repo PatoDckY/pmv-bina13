@@ -2,14 +2,14 @@
 
 Proyecto académico (Integradora, 10.º B, Bina 13). Experimento EXP-01, servicio concierge.
 
-**Estado: fase 1.** Hay inicio de sesión, panel del equipo para administrar accesos y una página provisional para el encargado. Las migraciones 0000 a 0004 están aplicadas en la base de desarrollo (2026-11-29). En una base nueva, antes del primer inicio de sesión hay que ejecutar la semilla.
+**Estado: fase 2.** El equipo administra accesos y captura jornadas y pedidos; el encargado solo tiene una página provisional. Las migraciones 0000 a 0005 están aplicadas en la base de desarrollo (2026-11-29).
 
 ## Requisitos
 
 - Node.js 22.12 o superior de la línea 22, o Node.js 24
 - npm
 - Una cuenta de [Neon](https://neon.tech) con una rama de desarrollo (para aplicar las migraciones)
-- PostgreSQL 17 o superior instalado en tu equipo, solo para `npm run test:db`
+- PostgreSQL 17 o superior instalado en tu equipo, solo para `npm run test:db` y `npm run test:recorrido`
 
 ## Instalación
 
@@ -75,6 +75,7 @@ Los accesos de encargado se crean desde el panel.
 | `npm run typecheck` | Genera los tipos de rutas y revisa TypeScript |
 | `npm test` | Pruebas con Vitest |
 | `npm run test:db` | Pruebas de la base en un PostgreSQL local temporal; no usa Neon ni `.env.local` |
+| `npm run test:recorrido` | Recorre la aplicación con consultas reales en un PostgreSQL local temporal |
 | `npm run semilla` | **Escribe en la base de datos.** Negocios y usuarios del equipo |
 | `npm run db:generate` | Genera SQL a partir de `src/core/db/schema.ts` (no se conecta) |
 | `npm run db:migrate` | **Modifica la base de datos.** Aplica las migraciones pendientes |

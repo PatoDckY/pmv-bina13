@@ -25,3 +25,8 @@
 | 2026-11-29 | 0.1.0 | El registro de errores anota solo tipo y código | El mensaje de un error de consulta podía incluir el hash de la contraseña |
 | 2026-11-29 | 0.1.0 | Con el talón abierto no se crean ni restablecen accesos; avisa si el acceso está desactivado y toma el foco solo al aparecer. El formulario de inicio ya no se vacía en cada actualización | Evitar perder una contraseña y movimientos de foco inesperados |
 | 2026-11-29 | 0.1.0 | Cerrar sesión borra la cookie y vuelve al inicio aunque falle la base. Probado en el navegador con una base local apagada | Antes, un fallo de la base dejaba la sesión abierta |
+| 2026-11-29 | 0.2.0 | Fase 2: lista y alta de jornadas, correcciones, captura de pedidos y preparación; navegación entre accesos y jornadas | Capturar los datos del experimento |
+| 2026-11-29 | 0.2.0 | Migración `0005_captura_jornadas_pedidos`: formato de folio, motivos y notas, fechas, jornadas piloto y protección tras preparar. **No aplicada** | Que la base exija lo mismo que la aplicación |
+| 2026-11-29 | 0.2.0 | Recorrido guardado (`npm run test:recorrido`) con consultas reales en una base local, y recorrido en el navegador. No se creó ninguna jornada en la base de desarrollo | Comprobar el SQL de los repositorios sin tocar Neon |
+| 2026-11-29 | 0.2.0 | Se aplicó la migración 0005 en la base de desarrollo. 18 de 18 casos con datos `demo` y `ensayo` que no se guardaron; las reglas `piloto` se revisaron por su definición | Dejar la base de desarrollo al día sin crear jornadas piloto |
+| 2026-11-29 | 0.2.0 | La bina probó la captura de jornadas y pedidos en la base de desarrollo y reportó que funcionó | Cerrar la prueba funcional de la fase 2 |

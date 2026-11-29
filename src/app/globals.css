@@ -40,7 +40,7 @@
   }
 
   .campo {
-    @apply w-full rounded-md border border-[#6f93a8] bg-white px-3 py-2.5 text-base;
+    @apply w-full rounded-md border border-[#6f93a8] bg-white px-3 py-2.5 text-base disabled:bg-hielo;
   }
 
   .boton {
@@ -107,5 +107,17 @@
   .talon-corte::after {
     right: -11px;
     clip-path: inset(0 50% 0 0);
+  }
+
+  .aviso-atencion {
+    @apply rounded-md border-2 border-[#8a5300] bg-white px-4 py-3 font-semibold text-[#8a5300];
+  }
+
+  .opcion {
+    @apply border-linea has-checked:border-garrafon has-checked:bg-hielo inline-flex min-h-11 min-w-20 cursor-pointer items-center gap-2 rounded-md border-2 bg-white px-4 font-semibold;
+  }
+
+  .enlace-seccion {
+    @apply inline-flex min-h-11 items-center rounded-md px-3 font-semibold hover:bg-white/15 aria-[current=page]:bg-white aria-[current=page]:text-agua;
   }
 }

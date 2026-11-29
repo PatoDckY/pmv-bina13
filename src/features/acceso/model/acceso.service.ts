@@ -1,17 +1,13 @@
 import "server-only";
 
 import { generarClave, hashearClave } from "@/core/auth/clave";
-import { ErrorDeUso, ErrorPermiso } from "@/core/errors/errores";
+import { ErrorDeUso } from "@/core/errors/errores";
 
 import * as repositorio from "./acceso.repository";
 import type { Credencial, GrupoDeAccesos } from "./panel";
+import { exigirEquipo } from "./permisos";
 import type { Sesion } from "./sesion";
 import { siguienteUsuario } from "./usuario";
-
-// Segunda barrera: aunque una acción olvidara comprobar el rol, el servicio lo exige.
-function exigirEquipo(actor: Sesion): void {
-  if (actor.rol !== "equipo") throw new ErrorPermiso();
-}
 
 function impedirPropio(actor: Sesion, accesoId: string): void {
   if (actor.accesoId === accesoId) {

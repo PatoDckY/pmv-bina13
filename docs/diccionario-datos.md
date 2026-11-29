@@ -9,6 +9,7 @@ Fuente: `src/core/db/schema.ts`. Migraciones:
 | `0002_protecciones_inmutabilidad.sql` | Jornada y correcciones inmutables, folio no vacío | Aplicada el 2026-11-29 |
 | `0003_texto_visible_y_borrado_piloto.sql` | Acción y motivo con texto visible; jornadas piloto sin borrado | Aplicada el 2026-11-29 |
 | `0004_acceso_con_usuario.sql` | Usuario, estado y sesión en `accesos` | Aplicada el 2026-11-29 |
+| `0005_captura_jornadas_pedidos.sql` | Formato de folio, textos, notas, fechas, piloto y preparación | Aplicada el 2026-11-29 |
 
 "Nulo: sí" significa que el dato puede faltar. Nulo no es cero ni "no". Las horas se guardan con zona horaria. Los `id` son UUID.
 
@@ -43,11 +44,11 @@ Fuente: `src/core/db/schema.ts`. Migraciones:
 | fecha | fecha | no | Día local de la jornada |
 | origen | `demo`, `ensayo`, `piloto` | no | Solo `piloto` cuenta |
 | elegible | booleano | no | Resultado de la elegibilidad |
-| motivo | texto | sí | Razón de la elegibilidad |
+| motivo | texto | sí | Por qué no es elegible; obligatorio en ese caso. Sin datos personales |
 | elegibilidad_registrada_en | fecha y hora | no | Momento del registro |
 | version_app | texto | no | Versión de la aplicación |
-| preparada_en | fecha y hora | sí | Cuándo quedó preparada |
-| actualizada_en | fecha y hora | sí | Última actualización |
+| preparada_en | fecha y hora | sí | Cuándo quedó preparada; no se cambia |
+| actualizada_en | fecha y hora | sí | Último pedido agregado o cambiado después de preparar |
 
 Única: negocio_id + fecha + origen.
 
@@ -62,7 +63,7 @@ Las jornadas `piloto` no se pueden borrar.
 | id | uuid | no | Llave primaria |
 | jornada_id | uuid | no | Jornada corregida |
 | elegible_corregido | booleano | no | Valor que debió registrarse |
-| motivo | texto | no | Razón de la corrección; sin datos personales. Al menos un carácter visible |
+| motivo | texto | no | Razón de la corrección; sin datos personales. Al menos una letra o número (0005) |
 | creado_en | fecha y hora | no | Momento de la corrección |
 
 Las filas solo se agregan: no se editan, no se borran y la tabla no se vacía.
@@ -73,11 +74,11 @@ Las filas solo se agregan: no se editan, no se borran y la tabla no se vacía.
 |---|---|---|---|
 | id | uuid | no | Llave primaria |
 | jornada_id | uuid | no | Jornada |
-| folio | texto | no | Folio codificado; único por jornada. No puede estar vacío ni tener solo espacios, tabuladores o saltos de línea. Pendiente: la validación debe rechazar también caracteres invisibles (hoy se aceptan) |
-| cantidad | entero | sí | Cantidad; mayor que cero |
+| folio | texto | no | Folio codificado, único por jornada: 1 a 20 caracteres `A-Z`, `0-9` y guion (0005) |
+| cantidad | entero | sí | Cantidad; mayor que cero (la aplicación admite hasta 9999) |
 | estado | `pendiente`, `sin_confirmar`, `cerrado` | sí | Estado |
-| nota_faltante | texto | sí | Explica un dato que falta; sin datos personales |
-| actualizado_en | fecha y hora | sí | Hora de actualización del dato |
+| nota_faltante | texto | sí | Obligatoria si falta cantidad, estado u hora; sin datos personales |
+| actualizado_en | fecha y hora | sí | Cuándo se actualizó el dato, según el negocio |
 
 ## seguimientos
 

@@ -10,9 +10,19 @@ Pruebas con Vitest. Se ejecutan con `npm test`.
 | `acceso/clave-y-token.test.ts` | Contraseñas, firma de la sesión y usuarios |
 | `acceso/sesion-y-permisos.test.ts` | Inicio de sesión, bloqueo, cierre y permisos por rol y negocio |
 | `acceso/fallos-y-panel.test.ts` | Registro de errores sin datos sensibles, cierre de sesión con la base fallando y aviso de acceso desactivado |
+| `jornadas/reglas.test.ts` | Elegibilidad, fechas, piloto, folios, datos faltantes y avisos |
+| `jornadas/permisos.test.ts` | Un encargado o alguien sin sesión no puede capturar |
 | `apoyo/` | Base de datos en memoria y dobles de Next.js |
 
-Las pruebas de acceso usan una base **en memoria**: no comprueban el SQL del repositorio. Las restricciones de la base se prueban abajo.
+Estas pruebas usan una base **en memoria** o simulada. El SQL de los repositorios se comprueba en el recorrido.
+
+## Recorrido con consultas reales
+
+```powershell
+npm run test:recorrido
+```
+
+`recorrido/ejecutar.mjs` levanta la base desechable, ejecuta la semilla y corre `recorrido/captura.recorrido.ts` con los servicios y repositorios reales. `recorrido/neon-local.mjs` es un adaptador **solo para pruebas**: atiende en local las peticiones del driver de Neon y bloquea cualquier dirección `neon.tech`. No comprueba la red ni Neon.
 
 ## Base de datos
 
@@ -22,7 +32,8 @@ npm run test:db
 
 | Archivo | Qué hace |
 |---|---|
-| `db/ejecutar.mjs` | Crea un PostgreSQL temporal, aplica las migraciones de `drizzle/`, ejecuta las pruebas y lo borra |
+| `db/servidor-local.mjs` | Crea un PostgreSQL temporal, aplica las migraciones de `drizzle/` y lo borra al terminar |
+| `db/ejecutar.mjs` | Ejecuta las pruebas de restricciones en ese servidor |
 | `db/protecciones.sql` | Casos que la base debe permitir o rechazar |
 
 Seguridad: solo corren contra una base local desechable.

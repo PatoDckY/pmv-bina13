@@ -1,4 +1,11 @@
 # Jornadas
 
-Alta de la jornada de un negocio, registro de su elegibilidad (antes de mostrar la vista), origen (`demo`, `ensayo`, `piloto`) y versión de la aplicación.
-Tablas relacionadas: `negocios`, `jornadas`, `correcciones_elegibilidad`, `eventos`. Estado: solo tipos base en `model/`.
+Alta, lista, correcciones de elegibilidad y preparación. Solo rol `equipo`.
+Tablas: `negocios`, `jornadas`, `correcciones_elegibilidad`.
+
+| Archivo | Qué hace |
+|---|---|
+| `model/reglas.ts` | Elegibilidad y validación de la jornada y la corrección |
+| `model/jornada.service.ts` | Casos de uso con permisos |
+| `model/jornada.repository.ts` | Consultas |
+| `actions/`, `viewmodel/`, `view/` | Server Actions, estado y pantallas |
