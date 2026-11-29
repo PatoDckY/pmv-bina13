@@ -134,6 +134,9 @@ Las carpetas vacías contienen un `.gitkeep` para que Git las conserve.
 
 | Decisión | Motivo |
 |---|---|
+| Producción en un proyecto de Neon aparte | Empieza vacío, con contraseña y cuota propias |
+| Funciones de Vercel en `cle1` | Junto a la base (`us-east-2`) |
+| Solo `main` publica | Las vistas previas no deben tocar la base de producción |
 | Driver HTTP de Neon | Pide una consulta por petición, adecuado para Vercel. No admite transacciones interactivas |
 | Varias escrituras con `db.batch` | Se ejecutan juntas. Con identificadores UUID se conocen antes de insertar, así que un registro puede referir a otro |
 | Reglas de datos también en la base | Restricciones `unique` y `check` protegen aunque falle el código |

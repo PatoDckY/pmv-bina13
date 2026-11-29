@@ -17,6 +17,7 @@ Pruebas con Vitest. Se ejecutan con `npm test`.
 | `seguimientos/permisos.test.ts` | Solo el encargado usa sus acciones, con el negocio de la sesión |
 | `seguimientos/consulta.test.ts` | La consulta se avisa solo cuando la vista se muestra |
 | `texto-largo.test.tsx` | Los textos libres parten las palabras largas |
+| `destino.test.ts` | `npm run destino` no muestra secretos, y la región y ramas de `vercel.json` |
 | `apoyo/` | Base de datos en memoria y dobles de Next.js |
 
 Estas pruebas usan una base **en memoria** o simulada. El SQL de los repositorios se comprueba en el recorrido.

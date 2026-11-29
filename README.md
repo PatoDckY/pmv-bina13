@@ -78,9 +78,10 @@ Los accesos de encargado se crean desde el panel.
 | `npm run test:recorrido` | Recorre la aplicación con consultas reales en un PostgreSQL local temporal |
 | `npm run semilla` | **Escribe en la base de datos.** Negocios y usuarios del equipo |
 | `npm run db:generate` | Genera SQL a partir de `src/core/db/schema.ts` (no se conecta) |
+| `npm run destino` | Muestra a qué base apuntan `db:migrate` y `semilla`, sin usuario ni contraseña |
 | `npm run db:migrate` | **Modifica la base de datos.** Aplica las migraciones pendientes |
 
-Antes de `db:migrate`: revisa el SQL en `drizzle/` y confirma que `DATABASE_URL` apunta a la rama de desarrollo.
+Antes de `db:migrate`: revisa el SQL en `drizzle/` y confirma con `npm run destino` que apuntas a la base que quieres. Para producción, sigue [Publicación](docs/publicacion.md).
 
 ## Avisos conocidos
 
@@ -94,6 +95,7 @@ Reporta 4 avisos moderados. Todos vienen de una versión antigua de `esbuild` qu
 ## Documentación
 
 - [Arquitectura](docs/arquitectura.md)
+- [Publicación](docs/publicacion.md)
 - [Alcance](docs/alcance.md)
 - [Reglas de negocio](docs/reglas-negocio.md)
 - [Diccionario de datos](docs/diccionario-datos.md)

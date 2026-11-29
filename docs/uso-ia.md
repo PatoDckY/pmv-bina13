@@ -14,5 +14,6 @@
 | 2026-11-29 | Claude Code (Claude Sonnet 5.5) | Fase 3: plan, reglas, migración 0006, vista del encargado, revisión del equipo, pruebas, recorrido local y en navegador, y documentación. Aprobamos el plan en el chat. Con autorización en el chat: aplicó la 0006 en la base de desarrollo y la verificó | **Pendiente** | Revisar reglas, SQL, código y diseño; probar la fase |
 | 2026-11-29 | Claude (chat) | Revisó las fases 1 a 3, detectó correcciones y redactó sus prompts | **Pendiente** | Revisar sus hallazgos, los prompts y las correcciones resultantes |
 | 2026-11-29 | Claude Code (Claude Sonnet 5.5) | Corte de palabras largas en celular (acción, motivos y notas), su prueba y la comprobación en el navegador con una base local desechable | **Pendiente** | Revisar la corrección en un celular real |
+| 2026-11-29 | Claude Code (Claude Sonnet 5.5), con consultas de solo lectura a Vercel y Neon | Plan de publicación, `vercel.json`, `npm run destino`, su prueba y la guía de publicación. Aprobamos el plan en el chat | **Pendiente** | Revisar la guía y los términos de Vercel; publicar y verificar |
 
 Completen la cuarta columna cuando hagan su revisión.

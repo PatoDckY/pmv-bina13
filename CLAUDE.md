@@ -52,7 +52,9 @@ Detalle completo en `docs/reglas-negocio.md`.
 ## Forma de trabajo
 
 - Pregunta antes de aplicar migraciones, crear recursos en la nube o publicar.
-- Commit y push a GitHub: hazlos sin preguntar cuando consideres que hay un cambio grande (no uno por cada ajuste) y solo si no hay errores: `lint`, `typecheck`, `test`, `build` y, si cambió la base, `test:db` deben pasar, sin secretos en lo que se sube. Avisa qué se subió. Fuera de esos casos, pregunta.
+- **Cada push a `main` publica en producción (Vercel): pregunta siempre antes de ese push**, aunque sea un cambio grande. Ver `docs/publicacion.md`.
+- Commit local y push a otras ramas: hazlos sin preguntar cuando consideres que hay un cambio grande (no uno por cada ajuste) y solo si no hay errores: `lint`, `typecheck`, `test`, `build` y, si cambió la base, `test:db` deben pasar, sin secretos en lo que se sube. Avisa qué se subió. Fuera de esos casos, pregunta.
+- Las migraciones y la semilla de producción las ejecuta la bina, nunca Claude.
 - Si algo falla, muestra el error real.
 - Versiones fijas, sin beta ni RC. Avisa antes de cambiar una.
 - El driver HTTP de Neon no admite transacciones interactivas: usa `db.batch`.

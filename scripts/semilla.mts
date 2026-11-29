@@ -1,4 +1,5 @@
-// Se ejecuta en la terminal de la bina; escribe en la base de DATABASE_URL (.env.local).
+// Se ejecuta en la terminal de la bina; escribe en la base de DATABASE_URL: la de la
+// ventana si está definida y, si no, la de .env.local. Comprueba con `npm run destino`.
 //
 //   npm run semilla                                   negocios y primer usuario del equipo
 //   npm run semilla -- --nuevo-equipo                 otro usuario del equipo

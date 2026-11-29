@@ -16,6 +16,7 @@
     "test:recorrido": "node tests/recorrido/ejecutar.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "destino": "node scripts/destino.mjs",
     "semilla": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/semilla.mts"
   },
   "dependencies": {
