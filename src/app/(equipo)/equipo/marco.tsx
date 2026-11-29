@@ -5,7 +5,7 @@ import { CerrarSesionScreen } from "@/features/acceso/view/cerrar-sesion.screen"
 import { Encabezado } from "@/shared/ui/encabezado";
 import { Navegacion } from "@/shared/ui/navegacion";
 
-type Props = { usuario: string; seccion: "accesos" | "jornadas"; children: ReactNode };
+type Props = { usuario: string; seccion: "accesos" | "jornadas" | "indicadores"; children: ReactNode };
 
 export function MarcoEquipo({ usuario, seccion, children }: Props) {
   return (
@@ -17,6 +17,11 @@ export function MarcoEquipo({ usuario, seccion, children }: Props) {
             secciones={[
               { href: "/equipo", texto: "Accesos", actual: seccion === "accesos" },
               { href: "/equipo/jornadas", texto: "Jornadas", actual: seccion === "jornadas" },
+              {
+                href: "/equipo/indicadores",
+                texto: "Indicadores",
+                actual: seccion === "indicadores",
+              },
             ]}
           />
         }

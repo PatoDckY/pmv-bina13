@@ -1,6 +1,6 @@
 # Reglas de negocio
 
-Las reglas de **acceso**, de **captura de jornadas y pedidos**, de **consulta y seguimiento** y de **observación diaria** están programadas. Las de uso completo e indicadores están **documentadas, no programadas**.
+Las reglas de **acceso**, de **captura de jornadas y pedidos**, de **consulta y seguimiento** de **observación diaria** y de **uso completo, indicadores y exportación** están programadas.
 
 ## Acceso
 
@@ -97,6 +97,7 @@ Para el experimento: si un encargado no puede entrar en una jornada elegible (ta
 - Si otra persona guardó antes, no se pisa: se avisa y hay que partir de lo nuevo.
 - Reintentar un envío que sí llegó (lo guardado es igual a lo enviado) cuenta como guardado y no duplica correcciones.
 - Lo escrito sin guardar se conserva al cambiar de página dentro de la aplicación. El navegador avisa antes de recargar o cerrar la pestaña. Se borra al cerrar sesión o al mostrarse el inicio de sesión.
+- Si otra persona la marca como revisada mientras hay cambios sin guardar, se muestran para copiarlos, con un botón para descartarlos.
 - La primera consulta y los seguimientos del sistema se muestran solo para consulta.
 - El encargado no la ve ni puede llamarla.
 
@@ -130,6 +131,25 @@ Un dato perdido es "faltante": nunca se convierte en éxito ni en fracaso, y vue
 - Se toman las primeras 5 jornadas elegibles de cada negocio, en una ventana de hasta 2 semanas.
 - Sin jornadas elegibles, el indicador es **"no calculable"**.
 
+Las precisiones están en «Decisiones acordadas» y «Detalles del cálculo». Siempre se muestran numerador y denominador; el porcentaje solo cuando hay resultado.
+
+## Exclusión de una jornada piloto
+
+- Solo el equipo, solo jornadas `piloto`, con motivo (hasta 300 caracteres).
+- No se deshace ni se edita. La jornada no se borra.
+- No cuenta en los indicadores ni abre la ventana; sigue en la pantalla y en el CSV, con su motivo.
+- El encargado deja de verla y no admite consultas ni seguimientos nuevos.
+- No se puede crear otra `piloto` de ese negocio en esa fecha.
+
+## Exportación CSV
+
+- Solo el equipo. Una fila por jornada `piloto`, cuente o no, con su situación.
+- Sin nombres, teléfonos, domicilios, usuarios ni identificadores. Los textos libres (acciones, motivos, incidente y explicación) salen como se escribieron: conviene revisarlos antes de compartir.
+- Un dato que falta se escribe `faltante`, nunca 0. `no aplica` indica que no corresponde.
+- Los resultados solo se llenan en las jornadas que cuentan.
+- Fechas `AAAA-MM-DD` y `AAAA-MM-DD HH:mm` en Ciudad de México.
+- UTF-8 con marca, comas y todo entre comillas. Un texto que parezca fórmula (empieza con `=`, `+`, `-`, `@`, tabulador o salto) lleva un apóstrofo delante.
+
 ## Lo que ya protege la base de datos
 
 | Regla | Restricción |
@@ -156,6 +176,9 @@ Un dato perdido es "faltante": nunca se convierte en éxito ni en fracaso, y vue
 | Las observaciones no se borran ni vacían (0007) | disparadores `observaciones_sin_borrado`, `observaciones_sin_vaciado` |
 | Correcciones con motivo, número único y las mismas reglas de datos (0007) | restricciones `correcciones_observacion_*` |
 | Una corrección con faltantes exige explicación (0008) | `correcciones_observacion_explicada` |
+| Exclusión solo de `piloto`, con motivo y hora puesta por la base (0009) | `exclusiones_jornada_motivo_valido`, disparador `exclusiones_jornada_alta_valida` |
+| Las exclusiones no se editan, borran ni vacían (0009) | disparadores `exclusiones_jornada_inmutables`, `exclusiones_jornada_sin_vaciado` |
+| Una jornada excluida no admite seguimientos ni consultas (0009) | disparadores `seguimientos_sin_excluidas`, `eventos_sin_excluidas` |
 | Solo se corrige lo revisado; las correcciones no se editan, borran ni vacían (0007) | disparadores `correcciones_observacion_alta_valida`, `correcciones_observacion_inmutables`, `correcciones_observacion_sin_vaciado` |
 | Elegibilidad, motivo y hora de registro no se reescriben | disparador `jornadas_elegibilidad_inmutable` |
 | El motivo de una corrección tiene al menos una letra o número (0005) | `correcciones_elegibilidad_motivo_no_vacio` |
@@ -173,7 +196,7 @@ Un dato perdido es "faltante": nunca se convierte en éxito ni en fracaso, y vue
 
 La marca indica la migración que agregó o cambió la regla.
 
-Todas están aplicadas en la base de desarrollo (2026-11-29) y se probaron allí con datos `demo` y `ensayo` que no se guardaron. Las reglas sobre jornadas `piloto` (solo de hoy, nunca `DEMO`, sin borrado) solo se probaron en local; en la base de desarrollo se revisó que estén definidas.
+Las anteriores a la 0009 están aplicadas en la base de desarrollo (2026-11-29); **las de la 0009 solo se han probado en local**. Las aplicadas se probaron allí con datos `demo` y `ensayo` que no se guardaron. Las reglas sobre jornadas `piloto` (solo de hoy, nunca `DEMO`, sin borrado) solo se probaron en local; en la base de desarrollo se revisó que estén definidas.
 
 `npm run test:db` comprueba las protecciones y `npm run test:recorrido` el recorrido de la aplicación.
 
@@ -181,7 +204,7 @@ Consecuencias que la aplicación debe respetar:
 
 - Una jornada capturada con negocio, fecha, origen o versión equivocados no se puede editar. Conviene confirmar esos datos antes de guardar.
 - Una jornada `piloto` no se borra (0003). Una jornada `demo` o `ensayo` solo se puede borrar si no tiene datos asociados; si tiene correcciones, nunca, porque las correcciones no se borran.
-- Una jornada registrada como `piloto` por error se queda: no se puede borrar ni cambiar de origen. Falta definir cómo excluirla de los resultados.
+- Una jornada registrada como `piloto` por error se queda: no se puede borrar ni cambiar de origen. Se excluye del cálculo con motivo.
 - Una corrección equivocada se resuelve agregando otra.
 - Un seguimiento equivocado se resuelve registrando otro.
 - Desde la 0006, una jornada con consulta o seguimientos no se puede borrar, aunque sea de prueba.
@@ -225,11 +248,28 @@ Consecuencias que la aplicación debe respetar:
 | Lo no guardado | Se conserva en la memoria de la pestaña hasta cerrar sesión |
 | Versión | `0.4.0` desde la fase 4 |
 
-## Decisiones pendientes (revisar con el asesor)
+## Decisiones acordadas con el asesor (2026-11-29)
 
-1. **Corrección e indicador.** ¿El cálculo usa la elegibilidad original o la corregida?
-2. **Fuente del uso completo.** Cómo se combinan `observaciones.consulta`, los `eventos` y los `seguimientos`, y qué pasa si se contradicen.
-3. **Indicadores.** Denominador de la protección de carga y del diagnóstico (todas las jornadas o solo las elegibles) y desde cuándo corre la ventana de 2 semanas.
-4. **Jornada `piloto` registrada por error.** Cómo se excluye del cálculo sin borrarla.
-5. **Bloqueo en un piloto.** Quien conozca un usuario puede bloquearlo 15 minutos con intentos fallidos. Definir cómo se anota si ocurre en una jornada.
-6. **Corrección de la observación.** ¿El cálculo usa el registro revisado o la última corrección? ¿Cuenta un borrador sin revisar?
+Para los indicadores. Programadas en la fase 5.
+
+| # | Tema | Decisión |
+|---|---|---|
+| 1 | Elegibilidad corregida | Se calcula con la original; las correcciones se reportan aparte |
+| 2 | Fuente del uso completo | Consulta, folio y ayuda salen de la observación; acción y responsable, de los seguimientos. Si la observación contradice al sistema, el dato queda faltante |
+| 3 | Denominador y ventana | Los tres indicadores usan las mismas jornadas elegibles; 2 semanas desde la primera de cada negocio |
+| 4 | `piloto` registrada por error | Se anota una exclusión con motivo, sin borrar, y se muestra en el CSV |
+| 5 | Bloqueo de acceso | Se anota como falla de acceso; la jornada sigue contando |
+| 6 | Observación corregida | Se usa la última corrección; un borrador cuenta como faltante |
+
+## Detalles del cálculo (confirmados por la bina, 2026-11-29)
+
+| | Tema | Regla |
+|---|---|---|
+| A | Una condición es «no» y otra falta | Uso incompleto: lo faltante ya no puede cambiarlo. Sin ningún «no» y con algo faltante, la jornada queda faltante |
+| B | Qué es contradicción | Consulta «sí» sin evento; consulta «no» con evento; folio «no» con un seguimiento de un pedido que estaba pendiente. Los seguimientos de pedidos sin confirmar sí cuentan como acción y responsable |
+| C | Ventana | Desde la primera jornada `piloto` elegible y no excluida del negocio: ese día y los 13 siguientes; de ellas, las 5 primeras |
+| D | Veredicto | Con alguna jornada faltante, el negocio y el global son «no concluyente». Un negocio sin jornadas elegibles es «no calculable» y deja el global «no concluyente». Con menos de 5 y la ventana abierta, «provisional» |
+| E | Exclusión | Solo jornadas `piloto`; no se deshace; el encargado deja de ver esa jornada. No se puede crear otra `piloto` del mismo negocio y día |
+| F | Protección de carga | Suma conocida mayor que 20: no cumple, aunque falte un minuto. Si no pasa de 20 y falta alguno: faltante. La meta se juzga en el global y se muestra por negocio |
+
+Además, **por confirmar**: una decisión dictada no cuenta como ayuda de navegación, porque el campo admite un solo tipo de ayuda.

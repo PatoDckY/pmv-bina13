@@ -7,6 +7,7 @@ import { exigirRol } from "@/features/acceso/model/sesion.service";
 import { obtenerJornada } from "@/features/jornadas/model/jornada.service";
 import { FichaJornada } from "@/features/jornadas/view/components/ficha-jornada";
 import { CorreccionesScreen } from "@/features/jornadas/view/correcciones.screen";
+import { ExclusionScreen } from "@/features/jornadas/view/exclusion.screen";
 import { PrepararScreen } from "@/features/jornadas/view/preparar.screen";
 import { listarPedidos } from "@/features/pedidos/model/pedido.service";
 import { avisoSinPendientes } from "@/features/pedidos/model/reglas";
@@ -60,6 +61,13 @@ async function Contenido({ params }: Pick<PageProps<"/equipo/jornadas/[id]">, "p
         jornadaId={jornada.id}
         historial={jornada.correcciones}
       />
+      {jornada.origen === "piloto" && (
+        <ExclusionScreen
+          key={`exclusion-${jornada.id}`}
+          jornadaId={jornada.id}
+          exclusion={jornada.exclusion}
+        />
+      )}
     </MarcoEquipo>
   );
 }

@@ -1,4 +1,4 @@
 # Indicadores
 
 Cálculo del uso completo, indicador principal, protección de carga, diagnóstico de ayuda y exportación CSV. Solo cuentan las jornadas de origen `piloto`. Reglas en `docs/reglas-negocio.md`.
-Estado: sin código; se implementará en una fase posterior.
+El cálculo está en `model/calculo.ts` y el archivo en `model/csv.ts`. Solo lo usa el equipo.

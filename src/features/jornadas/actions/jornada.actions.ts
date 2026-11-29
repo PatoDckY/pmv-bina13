@@ -10,6 +10,7 @@ import { exigirRol } from "@/features/acceso/model/sesion.service";
 import {
   corregirElegibilidad,
   crearJornada,
+  excluirJornada,
   prepararJornada,
   type AltaDeJornada,
 } from "../model/jornada.service";
@@ -52,6 +53,23 @@ export async function corregirElegibilidadAccion(
     return { ok: true };
   } catch (error) {
     return aFallo("Fallo al corregir la elegibilidad:", error);
+  }
+}
+
+export async function excluirJornadaAccion(
+  jornadaId: unknown,
+  entrada: unknown,
+): Promise<Resultado> {
+  const actor = await exigirRol("equipo");
+  const id = esquemaId.safeParse(jornadaId);
+  if (!id.success) return SOLICITUD_INVALIDA;
+
+  try {
+    await excluirJornada(actor, id.data, entrada);
+    refresh();
+    return { ok: true };
+  } catch (error) {
+    return aFallo("Fallo al excluir una jornada:", error);
   }
 }
 

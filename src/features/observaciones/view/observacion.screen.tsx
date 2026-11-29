@@ -3,6 +3,7 @@
 import type { ObservacionVista } from "../model/vista";
 import { useBorrador } from "../viewmodel/use-borrador";
 import { useCorreccionObservacion } from "../viewmodel/use-correccion-observacion";
+import { CambiosSinGuardar } from "./components/cambios-sin-guardar";
 import { FormularioBorrador } from "./components/formulario-borrador";
 import { ObservacionRevisada } from "./components/observacion-revisada";
 
@@ -28,6 +29,10 @@ export function ObservacionScreen({ jornadaId, observacion }: Props) {
         <p role="alert" className="aviso-error">
           {borrador.error}
         </p>
+      )}
+      {/* Y lo escrito sigue a la vista hasta que se descarte. */}
+      {borrador.sinGuardar && (
+        <CambiosSinGuardar valores={borrador.valores} descartar={borrador.cargarGuardado} />
       )}
       <ObservacionRevisada observacion={observacion} controles={correccion} />
     </div>

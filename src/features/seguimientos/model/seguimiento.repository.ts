@@ -1,16 +1,24 @@
 import "server-only";
 
-import { and, asc, eq, isNotNull, sql } from "drizzle-orm";
+import { and, asc, eq, isNotNull, notExists, sql } from "drizzle-orm";
 
 import { obtenerDb } from "@/core/db/client";
-import { eventos, jornadas, pedidos, seguimientos } from "@/core/db/schema";
+import {
+  eventos,
+  exclusionesJornada,
+  jornadas,
+  pedidos,
+  seguimientos,
+} from "@/core/db/schema";
 
 import type { Responsable } from "./responsable";
 
 const CONSULTA = "vista_consultada";
 
+// Una jornada excluida no existe para el encargado.
 export async function jornadasPreparadas(negocioId: string, fecha: string) {
-  return obtenerDb()
+  const db = obtenerDb();
+  return db
     .select({ id: jornadas.id, origen: jornadas.origen })
     .from(jornadas)
     .where(
@@ -18,6 +26,12 @@ export async function jornadasPreparadas(negocioId: string, fecha: string) {
         eq(jornadas.negocioId, negocioId),
         eq(jornadas.fecha, fecha),
         isNotNull(jornadas.preparadaEn),
+        notExists(
+          db
+            .select({ uno: sql`1` })
+            .from(exclusionesJornada)
+            .where(eq(exclusionesJornada.jornadaId, jornadas.id)),
+        ),
       ),
     );
 }
@@ -86,6 +100,7 @@ export async function insertar(datos: {
       AND j.negocio_id = ${datos.negocioId}::uuid
       AND j.fecha = ${datos.fecha}::date
       AND j.preparada_en IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM ${exclusionesJornada} x WHERE x.jornada_id = j.id)
       AND p.estado IN ('pendiente', 'sin_confirmar')
     ON CONFLICT (id) DO NOTHING
     RETURNING id`);

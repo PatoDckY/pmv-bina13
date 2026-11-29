@@ -2,6 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { Correcciones } from "@/features/jornadas/view/components/correcciones";
+import { JornadasDelPiloto } from "@/features/indicadores/view/components/jornadas-del-piloto";
+import { Exclusion } from "@/features/jornadas/view/components/exclusion";
 import { FichaJornada } from "@/features/jornadas/view/components/ficha-jornada";
 import { ObservacionRevisada } from "@/features/observaciones/view/components/observacion-revisada";
 import { ListaPedidos } from "@/features/pedidos/view/components/lista-pedidos";
@@ -109,6 +111,34 @@ describe("palabras largas sin espacios", () => {
 
     expect(clases).toHaveLength(7);
     for (const [, clase] of clases) expect(clase).toContain("wrap-anywhere");
+  });
+
+  it("los motivos de exclusión y corrección se parten en indicadores", () => {
+    const jornadaPiloto = {
+      id: "j",
+      negocio: "NEG-A",
+      fechaTexto: "hoy",
+      elegible: true,
+      situacion: "excluida",
+      exclusion: { motivo: LARGA, creadaEn: "" },
+      correcciones: [{ elegibleCorregido: false, motivo: LARGA, creadaEn: "" }],
+    } as never;
+    const vistas = [
+      <JornadasDelPiloto key="l" jornadas={[jornadaPiloto]} />,
+      <Exclusion
+        key="e"
+        exclusion={{ motivo: LARGA, registradaTexto: "hoy" }}
+        controles={{} as never}
+      />,
+    ];
+
+    for (const vista of vistas) {
+      const html = renderToStaticMarkup(vista).replaceAll("<!-- -->", "");
+      const clases = [...html.matchAll(new RegExp(`class="([^"]*)">[^<]*${LARGA}`, "g"))];
+
+      expect(clases.length).toBeGreaterThan(0);
+      for (const [, clase] of clases) expect(clase).toContain("wrap-anywhere");
+    }
   });
 
   it("la nota se separa de su etiqueta", () => {

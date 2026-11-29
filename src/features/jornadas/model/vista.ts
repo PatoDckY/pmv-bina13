@@ -20,7 +20,10 @@ export type CorreccionVista = {
   registradaTexto: string;
 };
 
+export type ExclusionVista = { motivo: string; registradaTexto: string };
+
 export type JornadaDetalle = JornadaResumen & {
+  exclusion: ExclusionVista | null;
   motivo: string | null;
   registradaTexto: string;
   versionApp: string;

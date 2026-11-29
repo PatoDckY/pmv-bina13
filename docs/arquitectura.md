@@ -123,6 +123,19 @@ Formulario → registrarSeguimientoAccion → seguimientos
 - Lo que registró el sistema se muestra al lado y no llena ningún campo.
 - Los datos faltantes se calculan con una regla del Model; no se calcula uso completo.
 
+## Indicadores y exportación
+
+| Ruta | Contenido |
+|---|---|
+| `/equipo/indicadores` | Resultados, jornadas piloto y correcciones de elegibilidad |
+| `/equipo/indicadores/csv` | Descarga del archivo (Route Handler) |
+
+- `model/calculo.ts` y `model/csv.ts` son puros: reciben datos y «hoy», y se prueban sin base.
+- El repositorio filtra siempre por origen `piloto`; el servicio arma la observación vigente y las fechas.
+- La página, la descarga y el servicio exigen el rol `equipo`.
+- El CSV no se guarda en caché ni se precarga.
+- Nada del resultado se guarda en la base: se calcula en cada petición.
+
 ## Carpetas
 
 ```text
@@ -139,7 +152,7 @@ src/
   shared/lib                           fechas, textos y envío de formularios
 drizzle/                               migraciones generadas
 scripts/                               semilla de negocios y usuarios del equipo
-tests/                                 pruebas (apoyo/, acceso/, jornadas/, seguimientos/, observaciones/, db/, recorrido/)
+tests/                                 pruebas (apoyo/, acceso/, jornadas/, seguimientos/, observaciones/, indicadores/, db/, recorrido/)
 docs/                                  documentación
 ```
 

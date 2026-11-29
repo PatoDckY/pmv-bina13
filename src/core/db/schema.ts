@@ -99,7 +99,7 @@ export const jornadas = pgTable(
 
 // La elegibilidad original no se reescribe (lo impide un disparador, ver
 // drizzle/0001_*.sql). Cada corrección se anota aquí y no se edita ni se borra.
-// Los disparadores viven en las migraciones 0001, 0002, 0003, 0005, 0006 y 0007 de drizzle/.
+// Los disparadores viven en las migraciones 0001, 0002, 0003, 0005, 0006, 0007 y 0009 de drizzle/.
 export const correccionesElegibilidad = pgTable(
   "correcciones_elegibilidad",
   {
@@ -252,6 +252,20 @@ export const correccionesObservacion = pgTable(
       sql`${t.explicacion} IS NOT NULL OR (${t.consulta} IS NOT NULL AND ${t.folio} IS NOT NULL AND ${t.ayuda} IS NOT NULL AND ${t.minutosPreparacion} IS NOT NULL AND ${t.minutosCorreccion} IS NOT NULL AND ${t.minutosPermisos} IS NOT NULL AND ${t.fallaAcceso} IS NOT NULL)`,
     ),
   ],
+);
+
+// Jornada piloto registrada por error: sale del cálculo sin borrarse. Los
+// disparadores de 0009 solo admiten piloto e impiden cambiar o borrar la fila.
+export const exclusionesJornada = pgTable(
+  "exclusiones_jornada",
+  {
+    jornadaId: uuid("jornada_id")
+      .primaryKey()
+      .references(() => jornadas.id),
+    motivo: text("motivo").notNull(),
+    creadoEn: momento("creado_en").notNull().defaultNow(),
+  },
+  (t) => [check("exclusiones_jornada_motivo_valido", textoValido(t.motivo))],
 );
 
 export const eventos = pgTable(

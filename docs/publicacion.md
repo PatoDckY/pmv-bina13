@@ -50,6 +50,10 @@ En Windows, si PowerShell no deja ejecutar `npm`, usa `npm.cmd` (no cambies la p
 3. ¿La región de las funciones aparece como `cle1`? `vercel.json` la pide.
 4. ¿Se revisó que el plan de Vercel admita este uso?
 
+## Versión 0.5.0 (sin publicar)
+
+Necesita la migración `0009`: la bina la aplica en producción **antes** del push a `main`, con los pasos 2 y 3. Sin ella, la vista del encargado y las jornadas piloto fallarían. Después, el paso 3 debe dar **10** migraciones.
+
 ## Entornos
 
 | | Desarrollo | Producción |
@@ -116,7 +120,7 @@ Repite `npm run destino` antes de cada uno.
 npm run db:migrate
 ```
 
-Comprueba en el editor SQL de Neon, en el proyecto de producción, que haya 9 migraciones (de la 0000 a la 0008):
+Comprueba en el editor SQL de Neon, en el proyecto de producción, que haya 10 migraciones (de la 0000 a la 0009):
 
 ```sql
 SELECT count(*) FROM drizzle.__drizzle_migrations;

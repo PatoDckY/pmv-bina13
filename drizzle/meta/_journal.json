@@ -64,6 +64,13 @@
       "when": 1795985812651,
       "tag": "0008_correccion_explicada",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795993035735,
+      "tag": "0009_exclusion_jornada",
+      "breakpoints": true
     }
   ]
 }

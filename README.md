@@ -2,7 +2,7 @@
 
 Proyecto académico (Integradora, 10.º B, Bina 13). Experimento EXP-01, servicio concierge.
 
-**Estado: fase 4.** El equipo administra accesos, captura jornadas y pedidos y registra la observación diaria (X01); el encargado consulta los pendientes de hoy de su negocio y registra seguimientos. Las migraciones 0000 a 0008 están aplicadas en las bases de desarrollo y de producción, y la versión 0.4.0 está publicada (2026-11-29).
+**Estado: fase 5 (0.5.0, sin publicar).** El equipo administra accesos, captura jornadas y pedidos, registra la observación diaria (X01), revisa los indicadores y descarga el CSV; el encargado consulta los pendientes de hoy de su negocio y registra seguimientos. Las migraciones 0000 a 0008 están aplicadas en las bases de desarrollo y de producción; la 0009 todavía **no**. La versión publicada es la 0.4.0 (2026-11-29).
 
 ## Requisitos
 

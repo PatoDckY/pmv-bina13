@@ -13,6 +13,7 @@ Fuente: `src/core/db/schema.ts`. Migraciones:
 | `0006_seguimiento_y_consulta.sql` | Estado en el seguimiento, texto de la acción, primera consulta única y registros inmutables | Aplicada el 2026-11-29 |
 | `0007_observacion_diaria.sql` | Reglas de la observación, versión guardada y correcciones | Aplicada el 2026-11-29 |
 | `0008_correccion_explicada.sql` | Una corrección con faltantes exige explicación | Aplicada el 2026-11-29 |
+| `0009_exclusion_jornada.sql` | Exclusión de jornadas piloto y sus protecciones | **No aplicada** |
 
 "Nulo: sí" significa que el dato puede faltar. Nulo no es cero ni "no". Las horas se guardan con zona horaria. Los `id` son UUID.
 
@@ -70,6 +71,16 @@ Las jornadas `piloto` no se pueden borrar.
 | creado_en | fecha y hora | no | Momento de la corrección |
 
 Las filas solo se agregan: no se editan, no se borran y la tabla no se vacía.
+
+## exclusiones_jornada
+
+| Columna | Tipo | Nulo | Significado |
+|---|---|---|---|
+| jornada_id | uuid | no | Llave primaria; jornada `piloto` excluida |
+| motivo | texto | no | Razón; 1 a 300 caracteres. Sin datos personales |
+| creado_en | fecha y hora | no | Momento; lo pone la base |
+
+Las filas solo se agregan. Los indicadores no se guardan: se calculan al pedirlos.
 
 ## pedidos
 

@@ -9,7 +9,7 @@ import type { Sesion } from "@/features/acceso/model/sesion";
 import { fechaEnMexico, formatearFecha, formatearMomento } from "@/shared/lib/fecha";
 
 import * as repositorio from "./jornada.repository";
-import { esquemaCorreccion, revisarJornada } from "./reglas";
+import { esquemaCorreccion, esquemaExclusion, revisarJornada } from "./reglas";
 import type { JornadaDetalle, JornadaResumen, NegocioOpcion } from "./vista";
 
 type Fila = Awaited<ReturnType<typeof repositorio.listar>>[number];
@@ -44,9 +44,14 @@ export async function obtenerJornada(actor: Sesion, id: string): Promise<Jornada
   const fila = await repositorio.buscar(id);
   if (!fila) return null;
   const correcciones = await repositorio.listarCorrecciones(id);
+  const exclusion = fila.origen === "piloto" ? await repositorio.buscarExclusion(id) : null;
 
   return {
     ...aResumen(fila),
+    exclusion: exclusion && {
+      motivo: exclusion.motivo,
+      registradaTexto: formatearMomento(exclusion.creadoEn),
+    },
     motivo: fila.motivo,
     registradaTexto: formatearMomento(fila.registradaEn),
     versionApp: fila.versionApp,
@@ -104,6 +109,28 @@ export async function corregirElegibilidad(
 
   await exigirJornada(jornadaId);
   await repositorio.insertarCorreccion({ jornadaId, ...leida.data });
+}
+
+// Para una piloto registrada por error: sale del cálculo sin borrarse.
+export async function excluirJornada(
+  actor: Sesion,
+  jornadaId: string,
+  entrada: unknown,
+): Promise<void> {
+  exigirEquipo(actor);
+  const leida = esquemaExclusion.safeParse(entrada);
+  if (!leida.success) throw new ErrorDeUso(leida.error.issues[0].message);
+  const { motivo } = leida.data;
+
+  const jornada = await exigirJornada(jornadaId);
+  if (jornada.origen !== "piloto") {
+    throw new ErrorDeUso("Solo se excluye una jornada piloto.");
+  }
+  if (await repositorio.insertarExclusion(jornadaId, motivo)) return;
+
+  // El reintento de un envío que sí llegó cuenta como guardado.
+  const previa = await repositorio.buscarExclusion(jornadaId);
+  if (previa?.motivo !== motivo) throw new ErrorDeUso("La jornada ya estaba excluida.");
 }
 
 export async function prepararJornada(actor: Sesion, jornadaId: string): Promise<void> {

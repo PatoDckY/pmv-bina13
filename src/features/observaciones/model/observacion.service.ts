@@ -14,26 +14,13 @@ import {
   esquemaGuardado,
   mismosDatos,
   revisarObservacion,
+  soloDatos,
   type DatosObservacion,
 } from "./reglas";
 import type { ObservacionVista } from "./vista";
 
 const OTRA_VERSION = "Se guardó otra versión mientras editabas. No se guardaron estos cambios.";
 const YA_REVISADA = "La observación ya está revisada: solo admite correcciones.";
-
-// Toma solo los datos del formato: ni identificadores ni horas.
-const soloDatos = (f: DatosObservacion): DatosObservacion => ({
-  consulta: f.consulta,
-  folio: f.folio,
-  ayuda: f.ayuda,
-  pasoAyuda: f.pasoAyuda,
-  minutosPreparacion: f.minutosPreparacion,
-  minutosCorreccion: f.minutosCorreccion,
-  minutosPermisos: f.minutosPermisos,
-  fallaAcceso: f.fallaAcceso,
-  incidente: f.incidente,
-  explicacion: f.explicacion,
-});
 
 function datosValidos(entrada: unknown): DatosObservacion {
   const revision = revisarObservacion(entrada);

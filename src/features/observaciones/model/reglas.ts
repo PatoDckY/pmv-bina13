@@ -54,6 +54,20 @@ export type DatosObservacion = {
   explicacion: string | null;
 };
 
+// Toma solo los datos del formato: ni identificadores ni horas.
+export const soloDatos = (f: DatosObservacion): DatosObservacion => ({
+  consulta: f.consulta,
+  folio: f.folio,
+  ayuda: f.ayuda,
+  pasoAyuda: f.pasoAyuda,
+  minutosPreparacion: f.minutosPreparacion,
+  minutosCorreccion: f.minutosCorreccion,
+  minutosPermisos: f.minutosPermisos,
+  fallaAcceso: f.fallaAcceso,
+  incidente: f.incidente,
+  explicacion: f.explicacion,
+});
+
 export function aValores(d: DatosObservacion): ValoresObservacion {
   const numero = (n: number | null) => (n === null ? "" : String(n));
   return {

@@ -19,6 +19,10 @@ Pruebas con Vitest. Se ejecutan con `npm test`.
 | `observaciones/reglas.test.ts` | Datos faltantes, cero válido, minutos, textos sin recorte y revisión |
 | `observaciones/permisos.test.ts` | El encargado y alguien sin sesión no leen ni escriben observaciones |
 | `observaciones/sin-guardar.test.ts` | Lo escrito se conserva, avisa antes de salir de la pestaña y se borra al cerrar sesión |
+| `observaciones/revisada-por-otra.test.tsx` | Lo no guardado sigue a la vista si otra persona revisa la observación |
+| `indicadores/calculo.test.ts` | Uso completo, selección, ventana, veredictos, carga y diagnóstico |
+| `indicadores/csv.test.ts` | Fórmulas, faltantes, columnas y formato |
+| `indicadores/permisos.test.ts` | El encargado y alguien sin sesión no leen indicadores, no descargan ni excluyen |
 | `texto-largo.test.tsx` | Los textos libres parten las palabras largas |
 | `destino.test.ts` | `npm run destino` no muestra secretos, y la región y ramas de `vercel.json` |
 | `apoyo/` | Base de datos en memoria y dobles de Next.js |
@@ -31,7 +35,7 @@ Estas pruebas usan una base **en memoria** o simulada. El SQL de los repositorio
 npm run test:recorrido
 ```
 
-`recorrido/ejecutar.mjs` corre cada archivo `*.recorrido.ts` con los servicios y repositorios reales, cada uno en una base desechable nueva con la semilla: `captura.recorrido.ts` (equipo), `observacion.recorrido.ts` (borrador, versiones, reintentos, revisión, correcciones y vista del encargado) y `seguimiento.recorrido.ts` (aislamiento entre negocios, acciones llamadas directamente, doble envío, cambio de día y jornada sin preparar). `recorrido/neon-local.mjs` es un adaptador **solo para pruebas**: atiende en local las peticiones del driver de Neon y bloquea cualquier dirección `neon.tech`. No comprueba la red ni Neon.
+`recorrido/ejecutar.mjs` corre cada archivo `*.recorrido.ts` con los servicios y repositorios reales, cada uno en una base desechable nueva con la semilla: `captura.recorrido.ts` (equipo), `observacion.recorrido.ts` (borrador, versiones, reintentos, revisión, correcciones y vista del encargado), `indicadores.recorrido.ts` (jornadas piloto **solo en la base desechable**, cálculo, CSV y exclusión) y `seguimiento.recorrido.ts` (aislamiento entre negocios, acciones llamadas directamente, doble envío, cambio de día y jornada sin preparar). `recorrido/neon-local.mjs` es un adaptador **solo para pruebas**: atiende en local las peticiones del driver de Neon y bloquea cualquier dirección `neon.tech`. No comprueba la red ni Neon.
 
 ## Base de datos
 

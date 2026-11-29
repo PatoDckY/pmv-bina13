@@ -456,6 +456,46 @@ SELECT pg_temp.probar('corrección vacía sin explicación',
 	'correcciones_observacion_explicada');
 SELECT pg_temp.probar('corrección vacía con explicación', format(:'alta', :jg, 3, 'prueba'));
 
+-- ---------- 0009: exclusión de jornadas piloto (jornada "e")
+\set je '''00000000-0000-0000-0000-00000000000e'''
+\set excluir 'INSERT INTO exclusiones_jornada (jornada_id, motivo) VALUES (%L, %L)'
+INSERT INTO pedidos (id, jornada_id, folio, cantidad, estado, actualizado_en) VALUES
+	('00000000-0000-0000-0000-0000000000e1', :je, 'P-1', 1, 'pendiente', now());
+UPDATE jornadas SET preparada_en = now() WHERE id = :je;
+
+SELECT pg_temp.probar('seguimiento antes de excluir',
+	format('INSERT INTO seguimientos (pedido_id, accion, responsable) VALUES (%L, %L, %L)', '00000000-0000-0000-0000-0000000000e1', 'llamar', 'mostrador'));
+SELECT pg_temp.probar('excluir una jornada ' || v.nombre,
+	format(:'excluir', v.j, 'prueba'), 'exclusiones_jornada_solo_piloto')
+FROM (VALUES ('demo', :jg), ('ensayo o demo sin datos', '00000000-0000-0000-0000-00000000000d')) AS v(nombre, j);
+SELECT pg_temp.probar('excluir una jornada que no existe',
+	format(:'excluir', '00000000-0000-0000-0000-0000000000ff', 'prueba'), 'exclusiones_jornada_jornada_id_jornadas_id_fk');
+SELECT pg_temp.probar('excluir con motivo ' || v.nombre,
+	format(:'excluir', :je, v.m), 'exclusiones_jornada_motivo_valido')
+FROM (VALUES ('vacío', ''), ('de solo signos', '--'), ('invisible', U&'\200B'), ('de 301 caracteres', repeat('a', 301))) AS v(nombre, m);
+SELECT pg_temp.probar('excluir sin motivo',
+	format('INSERT INTO exclusiones_jornada (jornada_id) VALUES (%L)', :je), '');
+SELECT pg_temp.probar('excluir una piloto', format(:'excluir', :je, 'Registrada por error'));
+
+INSERT INTO exclusiones_jornada (jornada_id, motivo, creado_en) VALUES (:je, 'Registrada por error', '1999-01-01');
+SELECT pg_temp.probar('la base pone la hora de la exclusión',
+	$q$DO $v$ BEGIN IF EXISTS (SELECT 1 FROM exclusiones_jornada WHERE creado_en < now()) THEN RAISE EXCEPTION USING ERRCODE = '23514'; END IF; END $v$$q$);
+SELECT pg_temp.probar('excluir dos veces', format(:'excluir', :je, 'otra'), 'exclusiones_jornada_pkey');
+SELECT pg_temp.probar('editar una exclusión',
+	$q$UPDATE exclusiones_jornada SET motivo = 'otro'$q$, 'exclusiones_jornada_inmutables');
+SELECT pg_temp.probar('borrar una exclusión', 'DELETE FROM exclusiones_jornada', 'exclusiones_jornada_inmutables');
+SELECT pg_temp.probar('vaciar las exclusiones', 'TRUNCATE exclusiones_jornada', 'exclusiones_jornada_sin_vaciado');
+SELECT pg_temp.probar('seguimiento en una excluida',
+	format('INSERT INTO seguimientos (pedido_id, accion, responsable) VALUES (%L, %L, %L)', '00000000-0000-0000-0000-0000000000e1', 'llamar', 'mostrador'),
+	'seguimientos_sin_excluidas');
+SELECT pg_temp.probar('consulta en una excluida',
+	format('INSERT INTO eventos (jornada_id, tipo, version_app) VALUES (%L, %L, %L)', :je, 'vista_consultada', 'prueba'),
+	'eventos_sin_excluidas');
+SELECT pg_temp.probar('borrar una jornada excluida',
+	format('DELETE FROM jornadas WHERE id = %L', :je), 'jornadas_piloto_sin_borrado');
+SELECT pg_temp.probar('observación de una jornada excluida',
+	format('INSERT INTO observaciones (jornada_id) VALUES (%L)', :je));
+
 \o
 \echo
 SELECT CASE WHEN ok THEN 'OK ' ELSE 'MAL' END AS r, caso, detalle FROM resultados ORDER BY n;

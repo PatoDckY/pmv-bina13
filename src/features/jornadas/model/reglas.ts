@@ -88,3 +88,11 @@ export const esquemaCorreccion = z.object({
     .refine(tieneContenido, "Escribe el motivo de la corrección."),
 });
 export type Correccion = z.infer<typeof esquemaCorreccion>;
+
+export const esquemaExclusion = z.object({
+  motivo: z
+    .string("Escribe el motivo de la exclusión.")
+    .trim()
+    .max(LARGO_MAXIMO_TEXTO, `El motivo admite hasta ${LARGO_MAXIMO_TEXTO} caracteres.`)
+    .refine(tieneContenido, "Escribe el motivo de la exclusión."),
+});

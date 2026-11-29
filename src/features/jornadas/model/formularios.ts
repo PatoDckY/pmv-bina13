@@ -39,6 +39,17 @@ export type ControlesCorreccion = {
   guardar: () => void;
 };
 
+export type ControlesExclusion = {
+  abierta: boolean;
+  motivo: string;
+  error: string | null;
+  guardando: boolean;
+  abrir: () => void;
+  cancelar: () => void;
+  escribirMotivo: (motivo: string) => void;
+  guardar: () => void;
+};
+
 export type ControlesPreparar = {
   confirmando: boolean;
   error: string | null;

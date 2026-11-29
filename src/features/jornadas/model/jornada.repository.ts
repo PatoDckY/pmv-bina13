@@ -3,7 +3,12 @@ import "server-only";
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 
 import { obtenerDb } from "@/core/db/client";
-import { correccionesElegibilidad, jornadas, negocios } from "@/core/db/schema";
+import {
+  correccionesElegibilidad,
+  exclusionesJornada,
+  jornadas,
+  negocios,
+} from "@/core/db/schema";
 
 import type { JornadaRevisada } from "./reglas";
 
@@ -91,6 +96,24 @@ export async function insertarCorreccion(datos: {
   motivo: string;
 }): Promise<void> {
   await obtenerDb().insert(correccionesElegibilidad).values(datos);
+}
+
+export async function buscarExclusion(jornadaId: string) {
+  const [fila] = await obtenerDb()
+    .select({ motivo: exclusionesJornada.motivo, creadoEn: exclusionesJornada.creadoEn })
+    .from(exclusionesJornada)
+    .where(eq(exclusionesJornada.jornadaId, jornadaId));
+  return fila ?? null;
+}
+
+// Devuelve false si ya estaba excluida.
+export async function insertarExclusion(jornadaId: string, motivo: string): Promise<boolean> {
+  const filas = await obtenerDb()
+    .insert(exclusionesJornada)
+    .values({ jornadaId, motivo })
+    .onConflictDoNothing({ target: exclusionesJornada.jornadaId })
+    .returning({ id: exclusionesJornada.jornadaId });
+  return filas.length > 0;
 }
 
 // Devuelve false si no existe o ya estaba preparada.
