@@ -75,7 +75,8 @@ export const jornadas = pgTable(
 );
 
 // La elegibilidad original no se reescribe (lo impide un disparador, ver
-// drizzle/0001_*.sql). Cada corrección se anota aquí.
+// drizzle/0001_*.sql). Cada corrección se anota aquí y no se edita ni se borra.
+// Los disparadores de inmutabilidad viven en drizzle/0001_*.sql y 0002_*.sql.
 export const correccionesElegibilidad = pgTable(
   "correcciones_elegibilidad",
   {
@@ -110,6 +111,8 @@ export const pedidos = pgTable(
   (t) => [
     unique("pedidos_folio_por_jornada").on(t.jornadaId, t.folio),
     check("pedidos_cantidad_positiva", sql`${t.cantidad} > 0`),
+    // Exige al menos un carácter visible: rechaza "", espacios, tabuladores y saltos.
+    check("pedidos_folio_no_vacio", sql`${t.folio} ~ '[^[:space:]]'`),
   ],
 );
 

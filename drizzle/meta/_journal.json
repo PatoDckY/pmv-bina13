@@ -15,6 +15,13 @@
       "when": 1795666526309,
       "tag": "0001_elegibilidad_inmutable",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795962964922,
+      "tag": "0002_protecciones_inmutabilidad",
+      "breakpoints": true
     }
   ]
 }

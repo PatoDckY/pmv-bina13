@@ -2,13 +2,13 @@
 
 Proyecto académico (Integradora, 10.º B, Bina 13). Experimento EXP-01, servicio concierge.
 
-**Estado: fase 0.** Existen la estructura, el esquema de datos y la documentación. No hay pantallas funcionales y la migración **no se ha aplicado**.
+**Estado: fase 0.** Existen la estructura, el esquema de datos y la documentación. No hay pantallas funcionales. Las migraciones 0000 a 0002 están aplicadas en la base de desarrollo de Neon (2026-11-29).
 
 ## Requisitos
 
 - Node.js 22.12 o superior de la línea 22, o Node.js 24
 - npm
-- Una cuenta de [Neon](https://neon.tech) con una rama de desarrollo (para aplicar la migración)
+- Una cuenta de [Neon](https://neon.tech) con una rama de desarrollo (para aplicar las migraciones)
 
 ## Instalación
 

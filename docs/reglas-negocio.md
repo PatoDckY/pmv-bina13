@@ -53,8 +53,19 @@ Un dato perdido es "faltante": nunca se convierte en éxito ni en fracaso, y vue
 | Acción de seguimiento no vacía | `seguimientos_accion_no_vacia` |
 | Elegibilidad, motivo y hora de registro no se reescriben | disparador `jornadas_elegibilidad_inmutable` |
 | Toda corrección de elegibilidad tiene motivo | `correcciones_elegibilidad_motivo_no_vacio` |
+| Negocio, fecha, origen y versión de una jornada no se modifican (0002) | disparador `jornadas_identidad_inmutable` |
+| Las correcciones no se editan ni se borran (0002) | disparador `correcciones_elegibilidad_inmutables` |
+| La tabla de correcciones no se vacía (0002) | disparador `correcciones_elegibilidad_sin_vaciado` |
+| El folio tiene al menos un carácter visible (0002) | `pedidos_folio_no_vacio` |
 
-Estas protecciones existirán cuando se apliquen las migraciones. El disparador impide modificar una jornada, no borrarla: la aplicación no debe ofrecer el borrado.
+Todas están aplicadas y se probaron en la base de desarrollo el 2026-11-29. La marca (0002) indica las que agregó esa migración.
+
+Consecuencias que la aplicación debe respetar:
+
+- Una jornada capturada con negocio, fecha, origen o versión equivocados no se puede editar. Conviene confirmar esos datos antes de guardar.
+- Una jornada sin datos asociados todavía se puede borrar y volver a crear: la aplicación no debe ofrecer el borrado. Si tiene correcciones, la base impide borrarla.
+- Una corrección equivocada se resuelve agregando otra.
+- Quien administra la base puede desactivar los disparadores; protegen contra errores, no contra el administrador.
 
 ## Decisiones tomadas (2026-11-25)
 

@@ -1,6 +1,12 @@
 # Diccionario de datos
 
-Fuente: `src/core/db/schema.ts`. Migraciones: `drizzle/0000_esquema_inicial.sql` (tablas) y `drizzle/0001_elegibilidad_inmutable.sql` (disparador). **Generadas, no aplicadas.**
+Fuente: `src/core/db/schema.ts`. Migraciones:
+
+| Archivo en `drizzle/` | Contenido | Base de desarrollo |
+|---|---|---|
+| `0000_esquema_inicial.sql` | Tablas | Aplicada el 2026-11-29 |
+| `0001_elegibilidad_inmutable.sql` | Disparador de elegibilidad | Aplicada el 2026-11-29 |
+| `0002_protecciones_inmutabilidad.sql` | Jornada y correcciones inmutables, folio no vacío | Aplicada el 2026-11-29 |
 
 "Nulo: sí" significa que el dato puede faltar. Nulo no es cero ni "no". Las horas se guardan con zona horaria. Los `id` son UUID.
 
@@ -38,7 +44,7 @@ Fuente: `src/core/db/schema.ts`. Migraciones: `drizzle/0000_esquema_inicial.sql`
 
 Única: negocio_id + fecha + origen.
 
-`elegible`, `motivo` y `elegibilidad_registrada_en` no se pueden modificar después de insertar la jornada.
+`elegible`, `motivo` y `elegibilidad_registrada_en` no se pueden modificar después de insertar la jornada. Tampoco `negocio_id`, `fecha`, `origen` ni `version_app`.
 
 ## correcciones_elegibilidad
 
@@ -50,13 +56,15 @@ Fuente: `src/core/db/schema.ts`. Migraciones: `drizzle/0000_esquema_inicial.sql`
 | motivo | texto | no | Razón de la corrección; sin datos personales |
 | creado_en | fecha y hora | no | Momento de la corrección |
 
+Las filas solo se agregan: no se editan, no se borran y la tabla no se vacía.
+
 ## pedidos
 
 | Columna | Tipo | Nulo | Significado |
 |---|---|---|---|
 | id | uuid | no | Llave primaria |
 | jornada_id | uuid | no | Jornada |
-| folio | texto | no | Folio codificado; único por jornada |
+| folio | texto | no | Folio codificado; único por jornada. No puede estar vacío ni tener solo espacios, tabuladores o saltos de línea |
 | cantidad | entero | sí | Cantidad; mayor que cero |
 | estado | `pendiente`, `sin_confirmar`, `cerrado` | sí | Estado |
 | nota_faltante | texto | sí | Explica un dato que falta; sin datos personales |

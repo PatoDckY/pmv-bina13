@@ -21,6 +21,6 @@ Pedidos de compradores, catálogo, GPS, pagos e integración con WhatsApp.
 
 ## Fase 0 (actual)
 
-Incluye: proyecto inicializado, carpetas, reglas de ESLint, validación de variables de entorno, esquema y migración generada, una prueba mínima y documentación.
+Incluye: proyecto inicializado, carpetas, reglas de ESLint, validación de variables de entorno, esquema, migraciones aplicadas en la base de desarrollo, una prueba mínima y documentación.
 
-No incluye: pantallas, funcionalidades, acceso, semilla de datos, migración aplicada, recursos en la nube ni publicación.
+No incluye: pantallas, funcionalidades, acceso, semilla de datos ni publicación.
