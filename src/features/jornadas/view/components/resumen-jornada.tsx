@@ -44,7 +44,7 @@ export function ResumenJornada({ negocios, controles }: Props) {
         {filas.map(([nombre, valor]) => (
           <div key={nombre} className="grid gap-1 py-2 sm:grid-cols-2">
             <dt>{nombre}</dt>
-            <dd className="font-semibold break-words">{valor}</dd>
+            <dd className="font-semibold wrap-anywhere">{valor}</dd>
           </div>
         ))}
       </dl>

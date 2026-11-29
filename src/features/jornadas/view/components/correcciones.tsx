@@ -74,7 +74,7 @@ export function Correcciones({ historial, controles }: Props) {
                 <span>Debió ser:</span>
                 <Elegibilidad elegible={c.elegibleCorregido} />
               </p>
-              <p className="break-words">{c.motivo}</p>
+              <p className="wrap-anywhere">{c.motivo}</p>
             </li>
           ))}
         </ol>

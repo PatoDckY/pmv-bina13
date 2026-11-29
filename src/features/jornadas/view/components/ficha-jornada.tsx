@@ -5,7 +5,7 @@ function Dato({ nombre, children }: { nombre: string; children: React.ReactNode 
   return (
     <div>
       <dt className="text-sm">{nombre}</dt>
-      <dd className="font-semibold">{children}</dd>
+      <dd className="font-semibold wrap-anywhere">{children}</dd>
     </div>
   );
 }

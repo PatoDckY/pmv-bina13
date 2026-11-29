@@ -38,3 +38,4 @@
 | 2026-11-29 | 0.3.0 | El recorrido usa una base desechable por archivo | Dos recorridos en la misma base fallaban según el orden |
 | 2026-11-29 | 0.3.0 | Recorrido en el navegador con una base local desechable. Se corrigieron el panel de seguimiento, que podía quedar cortado en escritorio, y en celular, donde aparecía fuera de la pantalla | Que el formulario siempre se alcance |
 | 2026-11-29 | 0.3.0 | Se aplicó la migración 0006 en la base de desarrollo. 17 de 17 casos con datos `demo` que no se guardaron; no se creó ninguna jornada piloto | Dejar la base de desarrollo al día |
+| 2026-11-29 | 0.3.0 | La acción de seguimiento, los motivos y las notas parten las palabras largas (`wrap-anywhere`) | A 390 px, 60 letras seguidas ensanchaban la página hasta 564 px (encargado) y 872 px (jornada del equipo) |
