@@ -173,7 +173,7 @@ Un dato perdido es "faltante": nunca se convierte en éxito ni en fracaso, y vue
 
 La marca indica la migración que agregó o cambió la regla.
 
-Las anteriores a la 0008 están aplicadas en la base de desarrollo (2026-11-29); **la de la 0008 solo se ha probado en local**. Las aplicadas se probaron allí con datos `demo` y `ensayo` que no se guardaron. Las reglas sobre jornadas `piloto` (solo de hoy, nunca `DEMO`, sin borrado) solo se probaron en local; en la base de desarrollo se revisó que estén definidas.
+Todas están aplicadas en la base de desarrollo (2026-11-29) y se probaron allí con datos `demo` y `ensayo` que no se guardaron. Las reglas sobre jornadas `piloto` (solo de hoy, nunca `DEMO`, sin borrado) solo se probaron en local; en la base de desarrollo se revisó que estén definidas.
 
 `npm run test:db` comprueba las protecciones y `npm run test:recorrido` el recorrido de la aplicación.
 

@@ -2,9 +2,9 @@
 
 Publicación en Vercel **para ensayar**. No se crean jornadas `piloto`.
 
-Estado: **publicada** en <https://pmv-green.vercel.app/>, **sin verificar** el recorrido. Hay una duda abierta sobre la base de producción.
+Estado: **publicada** en <https://pmv-green.vercel.app/>, **sin verificar** el recorrido. La base de producción está preparada; falta un despliegue que la use.
 
-## Lo que se hizo (comprobado el 2026-11-29)
+## Primera revisión (2026-11-29, antes de separar la base)
 
 Revisado solo con consultas de lectura, sin iniciar sesión en la aplicación.
 
@@ -20,26 +20,34 @@ Revisado solo con consultas de lectura, sin iniciar sesión en la aplicación.
 
 No existe un proyecto `pmv-bina13-prod`, el nombre que proponía esta guía.
 
+## Separación de la base (2026-11-29)
+
+1. La bina inició sesión en la publicada cuando la base nueva aún no tenía tablas: el sitio usaba otra base, casi seguro la de desarrollo.
+2. La bina ejecutó `db:migrate` y `semilla` contra `neon-purple-pebble`. Una lectura confirmó las tablas, los disparadores y la regla de la 0008; la semilla la reportó la bina.
+3. En Vercel, la bina cambió `DATABASE_URL` a esa base, generó un `SESSION_SECRET` nuevo y dejó ambas variables solo en **Production** (antes también en Preview). No hay variables agregadas por la integración de Neon.
+
+Los valores nuevos se aplican **a partir del siguiente despliegue**. Falta comprobar que la publicada use la base nueva.
+
+En Windows, si PowerShell no deja ejecutar `npm`, usa `npm.cmd` (no cambies la política de ejecución). `db:migrate` terminó sin mostrar el mensaje de éxito aunque sí aplicó los cambios: compruébalo con la consulta del paso 3.
+
 ## Pendiente de confirmar
 
-Mientras la primera pregunta siga abierta, **no capturen datos en la dirección publicada**.
+Hasta verificar el siguiente despliegue, **no capturen datos en la publicada**.
 
-1. ¿A qué base apunta `DATABASE_URL` en Vercel? La base nueva está vacía. Si apunta ahí, nadie puede iniciar sesión; si apunta a desarrollo, lo que se capture en la publicada se mezcla con las pruebas.
-2. ¿Se ejecutaron `db:migrate` y `semilla` en producción, y contra qué base?
-3. ¿Las variables de Vercel están solo en **Production**? La integración de Neon puede haber agregado las suyas en otros entornos.
-4. ¿`SESSION_SECRET` de producción es distinto al de desarrollo?
-5. ¿La región de las funciones aparece como `cle1`? `vercel.json` la pide.
-6. ¿Se probó el recorrido con `DEMO` (paso 5)?
-7. ¿Se revisó que el plan de Vercel admita este uso?
+1. ¿La publicada entra con la contraseña de producción y no con la de desarrollo?
+2. ¿La consulta del paso 3 da 9 migraciones?
+3. ¿La región de las funciones aparece como `cle1`? `vercel.json` la pide.
+4. ¿Se probó el recorrido con `DEMO` (paso 5)?
+5. ¿Se revisó que el plan de Vercel admita este uso?
 
-La versión `0.4.0` necesita las migraciones `0007` y `0008`: aplíquenlas en la base de producción **antes** del push a `main`. En una base vacía, `db:migrate` aplica las 9 y después hace falta `semilla`.
+La versión `0.4.0` necesita las migraciones `0007` y `0008`, ya aplicadas en la base de producción.
 
 ## Entornos
 
 | | Desarrollo | Producción |
 |---|---|---|
 | Aplicación | Tu equipo, `npm run dev` | Vercel, rama `main` |
-| Base | Neon, proyecto `pmv-bina13` | Neon, proyecto aparte `neon-purple-pebble` (por confirmar que la aplicación lo use) |
+| Base | Neon, proyecto `pmv-bina13` | Neon, proyecto aparte `neon-purple-pebble` |
 | Región | `us-east-2` (Ohio) | Base en `us-east-2`; funciones en `cle1` (Cleveland) |
 | Secretos | `.env.local` | Panel de Vercel, solo **Production** |
 
@@ -59,7 +67,7 @@ La base va en un proyecto aparte para que producción empiece vacía y tenga su 
 
 ## Primera publicación
 
-El proyecto de Vercel y una base ya existen. Quedan por completar o comprobar los pasos 2, 3 y 5, y las variables del paso 4.
+El proyecto de Vercel y la base ya existen, y los pasos 1 a 4 se hicieron. Queda comprobar la región y el paso 5.
 
 ### 1. Crear la base
 

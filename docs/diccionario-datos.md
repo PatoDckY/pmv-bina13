@@ -12,7 +12,7 @@ Fuente: `src/core/db/schema.ts`. Migraciones:
 | `0005_captura_jornadas_pedidos.sql` | Formato de folio, textos, notas, fechas, piloto y preparación | Aplicada el 2026-11-29 |
 | `0006_seguimiento_y_consulta.sql` | Estado en el seguimiento, texto de la acción, primera consulta única y registros inmutables | Aplicada el 2026-11-29 |
 | `0007_observacion_diaria.sql` | Reglas de la observación, versión guardada y correcciones | Aplicada el 2026-11-29 |
-| `0008_correccion_explicada.sql` | Una corrección con faltantes exige explicación | **No aplicada** |
+| `0008_correccion_explicada.sql` | Una corrección con faltantes exige explicación | Aplicada el 2026-11-29 |
 
 "Nulo: sí" significa que el dato puede faltar. Nulo no es cero ni "no". Las horas se guardan con zona horaria. Los `id` son UUID.
 
