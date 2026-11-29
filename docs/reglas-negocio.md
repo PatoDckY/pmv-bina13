@@ -50,22 +50,37 @@ Un dato perdido es "faltante": nunca se convierte en éxito ni en fracaso, y vue
 | Todo encargado tiene negocio | `accesos_encargado_con_negocio` |
 | Cantidad mayor que cero, si existe | `pedidos_cantidad_positiva` |
 | Minutos no negativos, si existen | `observaciones_minutos_no_negativos` |
-| Acción de seguimiento no vacía | `seguimientos_accion_no_vacia` |
+| La acción de seguimiento tiene al menos un carácter visible (0003) | `seguimientos_accion_no_vacia` |
 | Elegibilidad, motivo y hora de registro no se reescriben | disparador `jornadas_elegibilidad_inmutable` |
-| Toda corrección de elegibilidad tiene motivo | `correcciones_elegibilidad_motivo_no_vacio` |
+| El motivo de una corrección tiene al menos un carácter visible (0003) | `correcciones_elegibilidad_motivo_no_vacio` |
+| Las jornadas `piloto` no se borran (0003) | disparador `jornadas_piloto_sin_borrado` |
 | Negocio, fecha, origen y versión de una jornada no se modifican (0002) | disparador `jornadas_identidad_inmutable` |
 | Las correcciones no se editan ni se borran (0002) | disparador `correcciones_elegibilidad_inmutables` |
 | La tabla de correcciones no se vacía (0002) | disparador `correcciones_elegibilidad_sin_vaciado` |
 | El folio tiene al menos un carácter visible (0002) | `pedidos_folio_no_vacio` |
 
-Todas están aplicadas y se probaron en la base de desarrollo el 2026-11-29. La marca (0002) indica las que agregó esa migración.
+La marca indica la migración que agregó o cambió la regla.
+
+Todas están aplicadas en la base de desarrollo (2026-11-29). Allí se probaron con datos que no se guardaron; el borrado de una jornada `piloto` solo se probó en local, y en la base de desarrollo se revisó la definición del disparador.
+
+`npm run test:db` comprueba todas estas protecciones.
 
 Consecuencias que la aplicación debe respetar:
 
 - Una jornada capturada con negocio, fecha, origen o versión equivocados no se puede editar. Conviene confirmar esos datos antes de guardar.
-- Una jornada sin datos asociados todavía se puede borrar y volver a crear: la aplicación no debe ofrecer el borrado. Si tiene correcciones, la base impide borrarla.
+- Una jornada `piloto` no se borra (0003). Una jornada `demo` o `ensayo` solo se puede borrar si no tiene datos asociados; si tiene correcciones, nunca, porque las correcciones no se borran.
+- Una jornada registrada como `piloto` por error se queda: no se puede borrar ni cambiar de origen. Falta definir cómo excluirla de los resultados.
 - Una corrección equivocada se resuelve agregando otra.
 - Quien administra la base puede desactivar los disparadores; protegen contra errores, no contra el administrador.
+
+## Validación pendiente: caracteres invisibles
+
+**La validación de folios debe rechazar también caracteres invisibles**, como el espacio de ancho cero (U+200B).
+
+- Hoy no ocurre: la base acepta un folio formado solo por U+200B. La prueba lo registra como limitación conocida.
+- Con la configuración regional de la base (`C.UTF-8`), `[:space:]` sí cubre el espacio, el tabulador y los saltos de línea, pero no U+200B.
+- La regla de la acción y del motivo (0003) usa el mismo criterio y tiene la misma limitación.
+- Falta decidir qué caracteres se rechazan, también cuando van mezclados con texto visible (un folio que se ve igual a otro y se considera distinto), y programarlo en el Model y en una migración nueva.
 
 ## Decisiones tomadas (2026-11-25)
 
@@ -83,3 +98,4 @@ Consecuencias que la aplicación debe respetar:
 1. **Corrección e indicador.** ¿El cálculo usa la elegibilidad original o la corregida?
 2. **Fuente del uso completo.** Cómo se combinan `observaciones.consulta`, los `eventos` y los `seguimientos`, y qué pasa si se contradicen.
 3. **Indicadores.** Denominador de la protección de carga y del diagnóstico (todas las jornadas o solo las elegibles) y desde cuándo corre la ventana de 2 semanas.
+4. **Jornada `piloto` registrada por error.** Cómo se excluye del cálculo sin borrarla.

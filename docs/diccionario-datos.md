@@ -7,6 +7,7 @@ Fuente: `src/core/db/schema.ts`. Migraciones:
 | `0000_esquema_inicial.sql` | Tablas | Aplicada el 2026-11-29 |
 | `0001_elegibilidad_inmutable.sql` | Disparador de elegibilidad | Aplicada el 2026-11-29 |
 | `0002_protecciones_inmutabilidad.sql` | Jornada y correcciones inmutables, folio no vacío | Aplicada el 2026-11-29 |
+| `0003_texto_visible_y_borrado_piloto.sql` | Acción y motivo con texto visible; jornadas piloto sin borrado | Aplicada el 2026-11-29 |
 
 "Nulo: sí" significa que el dato puede faltar. Nulo no es cero ni "no". Las horas se guardan con zona horaria. Los `id` son UUID.
 
@@ -46,6 +47,8 @@ Fuente: `src/core/db/schema.ts`. Migraciones:
 
 `elegible`, `motivo` y `elegibilidad_registrada_en` no se pueden modificar después de insertar la jornada. Tampoco `negocio_id`, `fecha`, `origen` ni `version_app`.
 
+Las jornadas `piloto` no se pueden borrar.
+
 ## correcciones_elegibilidad
 
 | Columna | Tipo | Nulo | Significado |
@@ -53,7 +56,7 @@ Fuente: `src/core/db/schema.ts`. Migraciones:
 | id | uuid | no | Llave primaria |
 | jornada_id | uuid | no | Jornada corregida |
 | elegible_corregido | booleano | no | Valor que debió registrarse |
-| motivo | texto | no | Razón de la corrección; sin datos personales |
+| motivo | texto | no | Razón de la corrección; sin datos personales. Al menos un carácter visible |
 | creado_en | fecha y hora | no | Momento de la corrección |
 
 Las filas solo se agregan: no se editan, no se borran y la tabla no se vacía.
@@ -64,7 +67,7 @@ Las filas solo se agregan: no se editan, no se borran y la tabla no se vacía.
 |---|---|---|---|
 | id | uuid | no | Llave primaria |
 | jornada_id | uuid | no | Jornada |
-| folio | texto | no | Folio codificado; único por jornada. No puede estar vacío ni tener solo espacios, tabuladores o saltos de línea |
+| folio | texto | no | Folio codificado; único por jornada. No puede estar vacío ni tener solo espacios, tabuladores o saltos de línea. Pendiente: la validación debe rechazar también caracteres invisibles (hoy se aceptan) |
 | cantidad | entero | sí | Cantidad; mayor que cero |
 | estado | `pendiente`, `sin_confirmar`, `cerrado` | sí | Estado |
 | nota_faltante | texto | sí | Explica un dato que falta; sin datos personales |
@@ -76,7 +79,7 @@ Las filas solo se agregan: no se editan, no se borran y la tabla no se vacía.
 |---|---|---|---|
 | id | uuid | no | Llave primaria |
 | pedido_id | uuid | no | Pedido |
-| accion | texto | no | Decisión de seguimiento; sin datos personales |
+| accion | texto | no | Decisión de seguimiento; sin datos personales. Al menos un carácter visible |
 | responsable | `encargado`, `mostrador`, `repartidor` | no | Rol responsable |
 | creado_en | fecha y hora | no | Momento del registro |
 
@@ -111,4 +114,4 @@ El encargado nunca ve esta tabla.
 
 ## Borrado
 
-Ninguna relación borra en cascada: la base impide eliminar un registro que tenga datos dependientes.
+Ninguna relación borra en cascada: la base impide eliminar un registro que tenga datos dependientes. Además, ni las correcciones de elegibilidad ni las jornadas `piloto` se pueden borrar.

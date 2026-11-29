@@ -2,13 +2,14 @@
 
 Proyecto académico (Integradora, 10.º B, Bina 13). Experimento EXP-01, servicio concierge.
 
-**Estado: fase 0.** Existen la estructura, el esquema de datos y la documentación. No hay pantallas funcionales. Las migraciones 0000 a 0002 están aplicadas en la base de desarrollo de Neon (2026-11-29).
+**Estado: fase 0.** Existen la estructura, el esquema de datos y la documentación. No hay pantallas funcionales. Las migraciones 0000 a 0003 están aplicadas en la base de desarrollo de Neon (2026-11-29).
 
 ## Requisitos
 
 - Node.js 22.12 o superior de la línea 22, o Node.js 24
 - npm
 - Una cuenta de [Neon](https://neon.tech) con una rama de desarrollo (para aplicar las migraciones)
+- PostgreSQL 17 o superior instalado en tu equipo, solo para `npm run test:db`
 
 ## Instalación
 
@@ -49,6 +50,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 | `npm run lint` | ESLint, incluidos los límites de arquitectura |
 | `npm run typecheck` | Genera los tipos de rutas y revisa TypeScript |
 | `npm test` | Pruebas con Vitest |
+| `npm run test:db` | Pruebas de la base en un PostgreSQL local temporal; no usa Neon ni `.env.local` |
 | `npm run db:generate` | Genera SQL a partir de `src/core/db/schema.ts` (no se conecta) |
 | `npm run db:migrate` | **Modifica la base de datos.** Aplica las migraciones pendientes |
 

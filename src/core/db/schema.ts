@@ -76,7 +76,7 @@ export const jornadas = pgTable(
 
 // La elegibilidad original no se reescribe (lo impide un disparador, ver
 // drizzle/0001_*.sql). Cada corrección se anota aquí y no se edita ni se borra.
-// Los disparadores de inmutabilidad viven en drizzle/0001_*.sql y 0002_*.sql.
+// Los disparadores viven en drizzle/0001_*.sql, 0002_*.sql y 0003_*.sql.
 export const correccionesElegibilidad = pgTable(
   "correcciones_elegibilidad",
   {
@@ -90,7 +90,7 @@ export const correccionesElegibilidad = pgTable(
   },
   (t) => [
     index("correcciones_elegibilidad_jornada_idx").on(t.jornadaId),
-    check("correcciones_elegibilidad_motivo_no_vacio", sql`length(trim(${t.motivo})) > 0`),
+    check("correcciones_elegibilidad_motivo_no_vacio", sql`${t.motivo} ~ '[^[:space:]]'`),
   ],
 );
 
@@ -130,7 +130,7 @@ export const seguimientos = pgTable(
   },
   (t) => [
     index("seguimientos_pedido_idx").on(t.pedidoId),
-    check("seguimientos_accion_no_vacia", sql`length(trim(${t.accion})) > 0`),
+    check("seguimientos_accion_no_vacia", sql`${t.accion} ~ '[^[:space:]]'`),
   ],
 );
 
