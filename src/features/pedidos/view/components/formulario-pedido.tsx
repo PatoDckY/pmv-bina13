@@ -32,7 +32,7 @@ export function FormularioPedido({ preparada, controles }: Props) {
             ref={folioFijo ? undefined : enfocarAlAparecer}
             value={valores.folio}
             disabled={folioFijo}
-            maxLength={20}
+            // Sin maxLength: recortaría lo escrito sin avisar. El Model lo rechaza.
             autoCapitalize="characters"
             autoComplete="off"
             spellCheck={false}
@@ -51,7 +51,6 @@ export function FormularioPedido({ preparada, controles }: Props) {
             ref={folioFijo ? enfocarAlAparecer : undefined}
             value={valores.cantidad}
             inputMode="numeric"
-            maxLength={4}
             autoComplete="off"
             onChange={(e) => cambiar({ cantidad: e.target.value })}
             className="campo font-normal"

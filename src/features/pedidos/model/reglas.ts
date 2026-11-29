@@ -12,10 +12,11 @@ export const CANTIDAD_MAXIMA = 9999;
 // Solo convierte letras sin acento: así "ñ" o "ß" no se transforman en algo válido.
 export const aMayusculas = (folio: string) => folio.replace(/[a-z]/g, (l) => l.toUpperCase());
 
-// Lo que se escribe en el formulario; vacío significa "sin dato".
+// Lo que se escribe en el formulario; vacío significa "sin dato". Los límites son
+// amplios para que un valor largo reciba el mensaje de su campo, no uno genérico.
 export const esquemaEntradaPedido = z.object({
-  folio: z.string().max(40),
-  cantidad: z.string().max(10),
+  folio: z.string().max(1000),
+  cantidad: z.string().max(1000),
   estado: z.union([z.literal(""), z.enum(ESTADOS_PEDIDO)]),
   actualizado: z.string().max(16), // AAAA-MM-DDTHH:mm en Ciudad de México
   nota: z.string().max(1000),

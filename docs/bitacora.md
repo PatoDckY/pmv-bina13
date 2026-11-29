@@ -30,3 +30,5 @@
 | 2026-11-29 | 0.2.0 | Recorrido guardado (`npm run test:recorrido`) con consultas reales en una base local, y recorrido en el navegador. No se creó ninguna jornada en la base de desarrollo | Comprobar el SQL de los repositorios sin tocar Neon |
 | 2026-11-29 | 0.2.0 | Se aplicó la migración 0005 en la base de desarrollo. 18 de 18 casos con datos `demo` y `ensayo` que no se guardaron; las reglas `piloto` se revisaron por su definición | Dejar la base de desarrollo al día sin crear jornadas piloto |
 | 2026-11-29 | 0.2.0 | La bina probó la captura de jornadas y pedidos en la base de desarrollo y reportó que funcionó | Cerrar la prueba funcional de la fase 2 |
+| 2026-11-29 | 0.2.0 | Cantidad y folio ya no recortan lo escrito: un valor demasiado largo se rechaza con su mensaje | Escribir 12000 guardaba 1200 sin avisar |
+| 2026-11-29 | 0.2.0 | Al salir de una página se borran los errores de pedidos, preparación y correcciones, y se ignoran las respuestas que lleguen después | El error seguía en pantalla al volver |

@@ -11,6 +11,7 @@ Pruebas con Vitest. Se ejecutan con `npm test`.
 | `acceso/sesion-y-permisos.test.ts` | Inicio de sesión, bloqueo, cierre y permisos por rol y negocio |
 | `acceso/fallos-y-panel.test.ts` | Registro de errores sin datos sensibles, cierre de sesión con la base fallando y aviso de acceso desactivado |
 | `jornadas/reglas.test.ts` | Elegibilidad, fechas, piloto, folios, datos faltantes y avisos |
+| `jornadas/formularios.test.tsx` | Folio y cantidad sin recorte, y errores que se borran al salir de la página |
 | `jornadas/permisos.test.ts` | Un encargado o alguien sin sesión no puede capturar |
 | `apoyo/` | Base de datos en memoria y dobles de Next.js |
 
