@@ -52,7 +52,7 @@ En Windows, si PowerShell no deja ejecutar `npm`, usa `npm.cmd` (no cambies la p
 
 ## Versión 0.5.0 (sin publicar)
 
-Necesita la migración `0009`: la bina la aplica en producción **antes** del push a `main`, con los pasos 2 y 3. Sin ella, la vista del encargado y las jornadas piloto fallarían. Después, el paso 3 debe dar **10** migraciones.
+Necesita la migración `0009`. La bina la aplicó en producción el 2026-11-29, antes del push; una lectura del esquema confirmó la tabla, sus restricciones y sus disparadores. El conteo del paso 3 (**10** migraciones) no se ha revisado.
 
 ## Entornos
 

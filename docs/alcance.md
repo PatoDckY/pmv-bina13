@@ -29,7 +29,7 @@ Incluye: uso completo por jornada, indicador principal, protección de carga, di
 
 No incluye: gráficas, filtros por fechas ni deshacer una exclusión. Tampoco jornadas piloto de prueba en desarrollo o producción.
 
-Estado: probada en bases locales desechables y en el navegador con una base local. La migración 0009 **no** está aplicada en desarrollo ni en producción; la bina todavía no ha probado la fase. No se abrió el CSV en Excel.
+Estado: probada en bases locales desechables y en el navegador con una base local. La migración 0009 está aplicada en las bases de desarrollo y de producción; la bina todavía no ha probado la fase. No se abrió el CSV en Excel.
 
 ## Fase 4
 

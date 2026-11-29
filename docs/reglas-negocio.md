@@ -196,7 +196,7 @@ Las precisiones están en «Decisiones acordadas» y «Detalles del cálculo». 
 
 La marca indica la migración que agregó o cambió la regla.
 
-Las anteriores a la 0009 están aplicadas en la base de desarrollo (2026-11-29); **las de la 0009 solo se han probado en local**. Las aplicadas se probaron allí con datos `demo` y `ensayo` que no se guardaron. Las reglas sobre jornadas `piloto` (solo de hoy, nunca `DEMO`, sin borrado) solo se probaron en local; en la base de desarrollo se revisó que estén definidas.
+Todas están aplicadas en la base de desarrollo (2026-11-29). Las de la 0009 que exigirían una jornada `piloto` solo se probaron en local; en desarrollo se revisó que estén definidas. Las demás se probaron allí con datos `demo` y `ensayo` que no se guardaron. Las reglas sobre jornadas `piloto` (solo de hoy, nunca `DEMO`, sin borrado) solo se probaron en local; en la base de desarrollo se revisó que estén definidas.
 
 `npm run test:db` comprueba las protecciones y `npm run test:recorrido` el recorrido de la aplicación.
 
