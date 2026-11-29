@@ -31,6 +31,18 @@ Detalle completo en `docs/reglas-negocio.md`.
 - View y ViewModel nunca importan repositorios ni `core/db`.
 - No agregues abstracciones que el alcance no necesite.
 
+## Diseño
+
+- Sencillo y pensado primero para escritorio; en celular debe seguir siendo usable (sin desplazamiento horizontal).
+- Solo tema claro. Colores en `src/app/globals.css`: `agua`, `garrafon`, `hielo`, `activo`, `peligro`. Botones y campos usan las clases `.boton*`, `.campo`, `.superficie`.
+- Letra Atkinson Hyperlegible; la variante monoespaciada para códigos, usuarios y contraseñas.
+- Alineado a la izquierda. Textos en español, directos; los botones dicen lo que hacen. Los estados se leen en texto, no solo por color.
+
+## Acceso (desde la fase 1)
+
+- El rol y el negocio salen de la sesión (`exigirRol`), nunca de la URL ni de un formulario. Cada página y cada Server Action lo comprueban.
+- Lo que lea la sesión va dentro de `<Suspense>`; no se usa `use cache` con datos de la sesión.
+
 ## Seguridad y privacidad
 
 - Sin nombres, teléfonos ni domicilios. Negocios y folios codificados.
@@ -44,5 +56,5 @@ Detalle completo en `docs/reglas-negocio.md`.
 - Si algo falla, muestra el error real.
 - Versiones fijas, sin beta ni RC. Avisa antes de cambiar una.
 - El driver HTTP de Neon no admite transacciones interactivas: usa `db.batch`.
-- Antes de terminar: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+- Antes de terminar: `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:db`, `npm run build`.
 - Registra los cambios en `docs/bitacora.md` y el apoyo de IA en `docs/uso-ia.md`.

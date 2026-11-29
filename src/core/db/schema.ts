@@ -45,13 +45,27 @@ export const accesos = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     negocioId: uuid("negocio_id").references(() => negocios.id),
     rol: rolEnum("rol").notNull(),
-    hashCodigo: text("hash_codigo").notNull(),
+    // Código generado (neg-a-01, equipo-01): nunca nombres ni teléfonos.
+    usuario: text("usuario").notNull(),
+    // Resultado de scrypt; la contraseña nunca se guarda.
+    hashClave: text("hash_clave").notNull(),
+    activo: boolean("activo").notNull().default(true),
+    // Al aumentar, las sesiones abiertas dejan de ser válidas.
+    versionSesion: integer("version_sesion").notNull().default(1),
+    intentosFallidos: integer("intentos_fallidos").notNull().default(0),
+    bloqueadoHasta: momento("bloqueado_hasta"),
   },
   (t) => [
+    unique("accesos_usuario_unico").on(t.usuario),
+    // Solo minúsculas, números y guion: excluye espacios y caracteres invisibles.
+    check("accesos_usuario_valido", sql`${t.usuario} ~ '^[a-z0-9-]{3,32}$'`),
+    check("accesos_hash_clave_valido", sql`${t.hashClave} LIKE 'scrypt$%'`),
     check(
-      "accesos_encargado_con_negocio",
-      sql`${t.rol} <> 'encargado' OR ${t.negocioId} IS NOT NULL`,
+      "accesos_negocio_segun_rol",
+      sql`(${t.rol} = 'encargado') = (${t.negocioId} IS NOT NULL)`,
     ),
+    check("accesos_version_sesion_positiva", sql`${t.versionSesion} >= 1`),
+    check("accesos_intentos_no_negativos", sql`${t.intentosFallidos} >= 0`),
   ],
 );
 

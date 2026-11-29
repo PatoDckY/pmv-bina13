@@ -2,7 +2,7 @@
 
 Proyecto académico (Integradora, 10.º B, Bina 13). Experimento EXP-01, servicio concierge.
 
-**Estado: fase 0.** Existen la estructura, el esquema de datos y la documentación. No hay pantallas funcionales. Las migraciones 0000 a 0003 están aplicadas en la base de desarrollo de Neon (2026-11-29).
+**Estado: fase 1.** Hay inicio de sesión, panel del equipo para administrar accesos y una página provisional para el encargado. Las migraciones 0000 a 0004 están aplicadas en la base de desarrollo (2026-11-29). En una base nueva, antes del primer inicio de sesión hay que ejecutar la semilla.
 
 ## Requisitos
 
@@ -30,7 +30,7 @@ Se escriben en `.env.local`, que Git ignora.
 | Variable | Para qué sirve |
 |---|---|
 | `DATABASE_URL` | Conexión a la rama de **desarrollo** de Neon |
-| `SESSION_SECRET` | Firmará las sesiones; mínimo 32 caracteres (aún no se usa) |
+| `SESSION_SECRET` | Firma las sesiones; mínimo 32 caracteres. Cambiarlo cierra todas las sesiones |
 
 Para generar un `SESSION_SECRET`:
 
@@ -39,6 +39,30 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 ```
 
 `lint`, `typecheck`, `test`, `build` y `db:generate` funcionan sin `.env.local`.
+
+## Primer arranque
+
+Después de configurar `.env.local` y con las migraciones aplicadas:
+
+```powershell
+npm run semilla
+```
+
+Crea `NEG-A`, `NEG-B`, `DEMO` y el primer usuario del equipo. **La contraseña se muestra una sola vez.** Ejecutarlo de nuevo no duplica nada.
+
+Otro usuario del equipo (por ejemplo, para la otra persona de la bina):
+
+```powershell
+npm run semilla -- --nuevo-equipo
+```
+
+Recuperar la contraseña de un usuario del equipo (también lo reactiva):
+
+```powershell
+npm run semilla -- --restablecer equipo-01
+```
+
+Los accesos de encargado se crean desde el panel.
 
 ## Comandos
 
@@ -51,10 +75,16 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 | `npm run typecheck` | Genera los tipos de rutas y revisa TypeScript |
 | `npm test` | Pruebas con Vitest |
 | `npm run test:db` | Pruebas de la base en un PostgreSQL local temporal; no usa Neon ni `.env.local` |
+| `npm run semilla` | **Escribe en la base de datos.** Negocios y usuarios del equipo |
 | `npm run db:generate` | Genera SQL a partir de `src/core/db/schema.ts` (no se conecta) |
 | `npm run db:migrate` | **Modifica la base de datos.** Aplica las migraciones pendientes |
 
 Antes de `db:migrate`: revisa el SQL en `drizzle/` y confirma que `DATABASE_URL` apunta a la rama de desarrollo.
+
+## Avisos conocidos
+
+- Al compilar o con `npm run dev` aparece `Failed to find font override values` para Atkinson Hyperlegible. Next.js no tiene medidas de reserva para esa fuente; la aplicación funciona igual.
+- La primera compilación descarga las fuentes de Google, así que necesita internet.
 
 ## Aviso conocido de `npm audit`
 

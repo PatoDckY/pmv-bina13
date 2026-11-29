@@ -35,7 +35,7 @@ BEGIN
 			GET STACKED DIAGNOSTICS restriccion = CONSTRAINT_NAME;
 			INSERT INTO resultados (ok, caso, detalle)
 				VALUES (restriccion IS NOT DISTINCT FROM esperado, caso,
-					'rechazado ' || coalesce(nullif(restriccion, ''), '(disparador 0001)'));
+					'rechazado ' || coalesce(nullif(restriccion, ''), '(sin nombre de restricción)'));
 	END;
 END;
 $$;
@@ -60,6 +60,10 @@ INSERT INTO observaciones (jornada_id) VALUES ('00000000-0000-0000-0000-00000000
 INSERT INTO correcciones_elegibilidad (jornada_id, elegible_corregido, motivo) VALUES
 	('00000000-0000-0000-0000-00000000000a', false, 'prueba');
 
+-- Un acceso existente, para probar usuarios repetidos y cambios.
+INSERT INTO accesos (id, rol, usuario, hash_clave) VALUES
+	('00000000-0000-0000-0000-0000000000a1', 'equipo', 'equipo-01', 'scrypt$prueba');
+
 -- Oculta los avisos y la salida de cada caso; el resumen se muestra al final.
 SET LOCAL client_min_messages = warning;
 \o :nulo
@@ -82,11 +86,6 @@ SELECT pg_temp.probar('cantidad cero',
 	format('UPDATE pedidos SET cantidad = 0 WHERE id = %L', :pa), 'pedidos_cantidad_positiva');
 SELECT pg_temp.probar('minutos negativos',
 	format('UPDATE observaciones SET minutos_permisos = -1 WHERE jornada_id = %L', :ja), 'observaciones_minutos_no_negativos');
-SELECT pg_temp.probar('encargado sin negocio',
-	$q$INSERT INTO accesos (rol, hash_codigo) VALUES ('encargado', 'x')$q$, 'accesos_encargado_con_negocio');
-SELECT pg_temp.probar('equipo sin negocio',
-	$q$INSERT INTO accesos (rol, hash_codigo) VALUES ('equipo', 'x')$q$);
-
 -- ---------- 0001: la elegibilidad no se reescribe
 SELECT pg_temp.probar('cambiar elegible',
 	format('UPDATE jornadas SET elegible = false WHERE id = %L', :ja), '');
@@ -158,6 +157,47 @@ SELECT pg_temp.probar('vaciar negocios en cascada',
 	$q$TRUNCATE negocios CASCADE$q$, 'correcciones_elegibilidad_sin_vaciado');
 SELECT pg_temp.probar('borrar jornada demo con datos dependientes',
 	format('DELETE FROM jornadas WHERE id = %L', :ja), 'correcciones_elegibilidad_jornada_id_jornadas_id_fk');
+
+-- ---------- 0004: accesos
+\set negocio '''00000000-0000-0000-0000-000000000001'''
+\set acceso '''00000000-0000-0000-0000-0000000000a1'''
+
+SELECT pg_temp.probar('encargado con negocio',
+	format('INSERT INTO accesos (rol, negocio_id, usuario, hash_clave) VALUES (%L, %L, %L, %L)', 'encargado', :negocio, 'demo-01', 'scrypt$prueba'));
+SELECT pg_temp.probar('equipo sin negocio',
+	format('INSERT INTO accesos (rol, usuario, hash_clave) VALUES (%L, %L, %L)', 'equipo', 'equipo-02', 'scrypt$prueba'));
+SELECT pg_temp.probar('encargado sin negocio',
+	format('INSERT INTO accesos (rol, usuario, hash_clave) VALUES (%L, %L, %L)', 'encargado', 'demo-02', 'scrypt$prueba'),
+	'accesos_negocio_segun_rol');
+SELECT pg_temp.probar('equipo con negocio',
+	format('INSERT INTO accesos (rol, negocio_id, usuario, hash_clave) VALUES (%L, %L, %L, %L)', 'equipo', :negocio, 'equipo-03', 'scrypt$prueba'),
+	'accesos_negocio_segun_rol');
+SELECT pg_temp.probar('usuario repetido',
+	format('INSERT INTO accesos (rol, usuario, hash_clave) VALUES (%L, %L, %L)', 'equipo', 'equipo-01', 'scrypt$prueba'),
+	'accesos_usuario_unico');
+SELECT pg_temp.probar('sin usuario',
+	format('INSERT INTO accesos (rol, hash_clave) VALUES (%L, %L)', 'equipo', 'scrypt$prueba'), '');
+
+SELECT pg_temp.probar('usuario ' || v.nombre,
+	format('INSERT INTO accesos (rol, usuario, hash_clave) VALUES (%L, %L, %L)', 'equipo', v.texto, 'scrypt$prueba'),
+	'accesos_usuario_valido')
+FROM (VALUES ('vacío', ''), ('solo espacios', '   '), ('con mayúsculas', 'Equipo-02'),
+	('con espacio', 'equipo 02'), ('con salto de línea', E'equipo-02\n'), ('con ancho cero', U&'equipo-02\200B'),
+	('demasiado corto', 'ab'), ('demasiado largo', repeat('a', 33))) AS v(nombre, texto);
+
+SELECT pg_temp.probar('contraseña ' || v.nombre,
+	format('UPDATE accesos SET hash_clave = %L WHERE id = %L', v.texto, :acceso),
+	'accesos_hash_clave_valido')
+FROM (VALUES ('vacía', ''), ('solo espacios', '   '), ('en texto plano', 'secreta123')) AS v(nombre, texto);
+
+SELECT pg_temp.probar('intentos fallidos negativos',
+	format('UPDATE accesos SET intentos_fallidos = -1 WHERE id = %L', :acceso), 'accesos_intentos_no_negativos');
+SELECT pg_temp.probar('versión de sesión cero',
+	format('UPDATE accesos SET version_sesion = 0 WHERE id = %L', :acceso), 'accesos_version_sesion_positiva');
+SELECT pg_temp.probar('desactivar y bloquear un acceso',
+	format('UPDATE accesos SET activo = false, bloqueado_hasta = now(), version_sesion = 2 WHERE id = %L', :acceso));
+SELECT pg_temp.probar('valores iniciales de un acceso nuevo',
+	format('DO $v$ BEGIN IF NOT EXISTS (SELECT 1 FROM accesos WHERE id = %L AND activo AND version_sesion = 1 AND intentos_fallidos = 0 AND bloqueado_hasta IS NULL) THEN RAISE EXCEPTION USING ERRCODE = %L; END IF; END $v$', :acceso, '23514'));
 
 -- ---------- Limitación conocida: los caracteres invisibles todavía se aceptan.
 -- Cuando se corrija, estos casos deben pasar a esperar un rechazo.

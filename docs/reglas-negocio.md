@@ -1,6 +1,22 @@
 # Reglas de negocio
 
-Estas reglas están **documentadas, no programadas**. En la fase 0 la base de datos solo protege las que se indican al final.
+Las reglas de **acceso** están programadas. Las de jornadas, uso completo e indicadores están **documentadas, no programadas**; la base de datos solo protege las que se indican en su tabla.
+
+## Acceso
+
+- No hay registro público. El equipo crea los accesos de encargado; los usuarios del equipo se crean con el script.
+- Usuarios codificados (`equipo-01`, `neg-a-01`): sin nombres ni teléfonos.
+- El sistema genera la contraseña y la muestra una sola vez. No se puede consultar después.
+- El encargado siempre pertenece a un negocio y solo ve el suyo; el equipo no pertenece a ninguno.
+- El rol y el negocio salen de la sesión.
+- Una sesión dura 8 horas. Restablecer, desactivar, activar o cerrar sesión la invalidan.
+- Cerrar sesión siempre borra la cookie del navegador y vuelve al inicio. Si la base falla en ese momento, una copia de la cookie en otro lugar sigue sirviendo hasta que caduque (8 horas como máximo).
+- Con una contraseña a la vista no se crean ni restablecen otros accesos. Restablecer un acceso desactivado no lo activa, y el panel lo avisa.
+- 5 intentos fallidos bloquean 15 minutos. Restablecer la contraseña quita el bloqueo.
+- El mensaje de error es el mismo para usuario inexistente, contraseña incorrecta, acceso desactivado o bloqueado.
+- Desde el panel nadie puede desactivar ni restablecer su propio acceso.
+
+Para el experimento: si un encargado no puede entrar en una jornada elegible (también por bloqueo), es una **falla de acceso** y permanece en el denominador.
 
 ## Jornada y elegibilidad
 
@@ -47,7 +63,11 @@ Un dato perdido es "faltante": nunca se convierte en éxito ni en fracaso, y vue
 | Folio único por jornada | `pedidos_folio_por_jornada` |
 | Una jornada por negocio, fecha y origen | `jornadas_negocio_fecha_origen` |
 | Una observación por jornada | llave primaria `jornada_id` |
-| Todo encargado tiene negocio | `accesos_encargado_con_negocio` |
+| El encargado tiene negocio y el equipo no (0004) | `accesos_negocio_segun_rol` |
+| Usuario obligatorio y único (0004) | `accesos_usuario_unico` |
+| Usuario de 3 a 32 caracteres: minúsculas, números y guion (0004) | `accesos_usuario_valido` |
+| La contraseña se guarda como hash scrypt, nunca vacía ni en texto (0004) | `accesos_hash_clave_valido` |
+| Intentos no negativos y versión de sesión desde 1 (0004) | `accesos_intentos_no_negativos`, `accesos_version_sesion_positiva` |
 | Cantidad mayor que cero, si existe | `pedidos_cantidad_positiva` |
 | Minutos no negativos, si existen | `observaciones_minutos_no_negativos` |
 | La acción de seguimiento tiene al menos un carácter visible (0003) | `seguimientos_accion_no_vacia` |
@@ -61,7 +81,7 @@ Un dato perdido es "faltante": nunca se convierte en éxito ni en fracaso, y vue
 
 La marca indica la migración que agregó o cambió la regla.
 
-Todas están aplicadas en la base de desarrollo (2026-11-29). Allí se probaron con datos que no se guardaron; el borrado de una jornada `piloto` solo se probó en local, y en la base de desarrollo se revisó la definición del disparador.
+Todas están aplicadas en la base de desarrollo (2026-11-29) y se probaron allí con datos que no se guardaron. El borrado de una jornada `piloto` solo se probó en local.
 
 `npm run test:db` comprueba todas estas protecciones.
 
@@ -99,3 +119,4 @@ Consecuencias que la aplicación debe respetar:
 2. **Fuente del uso completo.** Cómo se combinan `observaciones.consulta`, los `eventos` y los `seguimientos`, y qué pasa si se contradicen.
 3. **Indicadores.** Denominador de la protección de carga y del diagnóstico (todas las jornadas o solo las elegibles) y desde cuándo corre la ventana de 2 semanas.
 4. **Jornada `piloto` registrada por error.** Cómo se excluye del cálculo sin borrarla.
+5. **Bloqueo en un piloto.** Quien conozca un usuario puede bloquearlo 15 minutos con intentos fallidos. Definir cómo se anota si ocurre en una jornada.

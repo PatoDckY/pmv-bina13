@@ -8,6 +8,7 @@ Fuente: `src/core/db/schema.ts`. Migraciones:
 | `0001_elegibilidad_inmutable.sql` | Disparador de elegibilidad | Aplicada el 2026-11-29 |
 | `0002_protecciones_inmutabilidad.sql` | Jornada y correcciones inmutables, folio no vacío | Aplicada el 2026-11-29 |
 | `0003_texto_visible_y_borrado_piloto.sql` | Acción y motivo con texto visible; jornadas piloto sin borrado | Aplicada el 2026-11-29 |
+| `0004_acceso_con_usuario.sql` | Usuario, estado y sesión en `accesos` | Aplicada el 2026-11-29 |
 
 "Nulo: sí" significa que el dato puede faltar. Nulo no es cero ni "no". Las horas se guardan con zona horaria. Los `id` son UUID.
 
@@ -24,9 +25,14 @@ Fuente: `src/core/db/schema.ts`. Migraciones:
 | Columna | Tipo | Nulo | Significado |
 |---|---|---|---|
 | id | uuid | no | Llave primaria |
-| negocio_id | uuid | sí | Negocio; obligatorio para el encargado |
+| negocio_id | uuid | sí | Negocio; obligatorio para el encargado y vacío para el equipo |
 | rol | `equipo`, `encargado` | no | Rol |
-| hash_codigo | texto | no | Hash del código de acceso; nunca el código |
+| usuario | texto | no | Código generado; único; 3 a 32 caracteres entre minúsculas, números y guion |
+| hash_clave | texto | no | Hash scrypt de la contraseña (antes `hash_codigo`); nunca la contraseña |
+| activo | booleano | no | Si puede entrar; por defecto verdadero |
+| version_sesion | entero | no | Al aumentar, se invalidan las sesiones abiertas; empieza en 1 |
+| intentos_fallidos | entero | no | Intentos seguidos sin éxito; empieza en 0 |
+| bloqueado_hasta | fecha y hora | sí | Fin del bloqueo temporal |
 
 ## jornadas
 

@@ -1,3 +1,3 @@
 # Grupo de rutas: público
 
-Inicio y acceso. Por ahora solo contiene una página provisional en `/`.
+Inicio y acceso. Contiene el inicio de sesión en `/`.

@@ -1,24 +1,111 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Colores del proyecto. Solo tema claro. */
+@theme {
+  --color-agua: #0b3a53;
+  --color-garrafon: #1670b8;
+  --color-garrafon-oscuro: #10568e;
+  --color-hielo: #eef6fa;
+  --color-linea: #c5dbe7;
+  --color-activo: #1e7a4f;
+  --color-peligro: #b3261e;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --font-sans: var(--fuente-texto), system-ui, sans-serif;
+  --font-mono: var(--fuente-codigo), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background: var(--color-hielo);
+    color: var(--color-agua);
+    font-family: var(--font-sans);
+    color-scheme: light;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-garrafon);
+    outline-offset: 2px;
+  }
+
+  header :focus-visible {
+    outline-color: white;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, sans-serif;
+@layer components {
+  .superficie {
+    @apply border-linea rounded-lg border bg-white;
+  }
+
+  .campo {
+    @apply w-full rounded-md border border-[#6f93a8] bg-white px-3 py-2.5 text-base;
+  }
+
+  .boton {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border-2 border-transparent px-4 py-2 font-semibold disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .boton-primario {
+    @apply bg-garrafon hover:bg-garrafon-oscuro text-white;
+  }
+
+  .boton-secundario {
+    @apply border-garrafon text-garrafon-oscuro hover:bg-hielo bg-white;
+  }
+
+  .boton-peligro {
+    @apply bg-peligro text-white hover:brightness-90;
+  }
+
+  .boton-encabezado {
+    @apply border-white/70 text-white hover:bg-white/15;
+  }
+
+  .aviso-error {
+    @apply border-peligro text-peligro rounded-md border-2 bg-white px-4 py-3 font-semibold;
+  }
+
+  /* El estado se lee en el texto; el color y el punto solo lo refuerzan. */
+  .estado {
+    @apply inline-flex items-center gap-2 font-semibold before:size-2.5 before:rounded-full before:bg-current;
+  }
+
+  .estado-activo {
+    @apply text-activo;
+  }
+
+  .estado-inactivo {
+    @apply text-peligro;
+  }
+
+  .estado-bloqueado {
+    color: #8a5300;
+  }
+
+  /* Talón recortable de la contraseña, con muescas a los lados de la línea de corte. */
+  .talon {
+    @apply border-garrafon rounded-lg border-2 bg-white shadow-lg;
+  }
+
+  .talon-corte {
+    @apply border-garrafon relative border-t-2 border-dashed;
+  }
+
+  .talon-corte::before,
+  .talon-corte::after {
+    content: "";
+    @apply border-garrafon bg-hielo absolute -top-[11px] size-5 rounded-full border-2;
+  }
+
+  .talon-corte::before {
+    left: -11px;
+    clip-path: inset(0 0 0 50%);
+  }
+
+  .talon-corte::after {
+    right: -11px;
+    clip-path: inset(0 50% 0 0);
+  }
 }

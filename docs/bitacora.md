@@ -17,3 +17,11 @@
 | 2026-11-29 | 0.1.0 | Versiones exactas para `typescript`, `eslint`, `@types/node`, `@types/react` y `@types/react-dom` (las ya instaladas) | Que todas las instalaciones usen las mismas versiones |
 | 2026-11-29 | 0.1.0 | Se anotó que la validación de folios debe rechazar caracteres invisibles; todavía no se programa | Hoy un folio de ancho cero se acepta |
 | 2026-11-29 | 0.1.0 | Se aplicó la migración 0003 en la base de desarrollo. 12 de 12 casos con datos `demo` y `ensayo` que no se guardaron; el disparador de jornadas `piloto` se revisó por su definición | Dejar la base de desarrollo al día sin crear datos `piloto` de prueba |
+| 2026-11-29 | 0.1.0 | Fase 1: inicio y cierre de sesión, panel de accesos, página provisional del encargado y script `npm run semilla` | Recorrido de acceso del PMV |
+| 2026-11-29 | 0.1.0 | Migración `0004_acceso_con_usuario`: usuario, estado, versión de sesión y bloqueo; `hash_codigo` pasa a `hash_clave`. **No aplicada** | Datos necesarios para iniciar sesión |
+| 2026-11-29 | 0.1.0 | Recorrido probado en el navegador contra un PostgreSQL local desechable. Se corrigieron un error de prerenderizado por usar la hora actual y datos que quedaban en memoria tras cerrar sesión | Comprobar la aplicación sin tocar Neon |
+| 2026-11-29 | 0.1.0 | Se aplicó la migración 0004 en la base de desarrollo. 11 de 11 restricciones probadas con datos que no se guardaron. La semilla todavía no se ha ejecutado | Preparar la base para el inicio de sesión |
+| 2026-11-29 | 0.1.0 | La bina ejecutó la semilla y probó el acceso en la base de desarrollo; reportó que todo funcionó | Cerrar la prueba funcional de la fase 1 |
+| 2026-11-29 | 0.1.0 | El registro de errores anota solo tipo y código | El mensaje de un error de consulta podía incluir el hash de la contraseña |
+| 2026-11-29 | 0.1.0 | Con el talón abierto no se crean ni restablecen accesos; avisa si el acceso está desactivado y toma el foco solo al aparecer. El formulario de inicio ya no se vacía en cada actualización | Evitar perder una contraseña y movimientos de foco inesperados |
+| 2026-11-29 | 0.1.0 | Cerrar sesión borra la cookie y vuelve al inicio aunque falle la base. Probado en el navegador con una base local apagada | Antes, un fallo de la base dejaba la sesión abierta |

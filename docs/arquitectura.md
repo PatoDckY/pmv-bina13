@@ -56,21 +56,46 @@ Las reglas de ESLint dependen de estos sufijos:
 
 Se aplican con `no-restricted-imports` en `eslint.config.mjs`.
 
-**Límites de esta protección:** revisa el texto de los `import` estáticos; no detecta `import()` dinámicos. Los repositorios y servicios deben llevar además `import "server-only"`, que hace fallar la compilación si llegan al navegador. Todavía no existe ningún repositorio ni servicio.
+**Límites de esta protección:** revisa el texto de los `import` estáticos; no detecta `import()` dinámicos. Los repositorios y servicios llevan además `import "server-only"`, que hace fallar la compilación si llegan al navegador.
+
+## Acceso y sesiones
+
+```text
+Formulario → iniciarSesionAccion → sesion.service → acceso.repository → accesos
+                                        └→ core/auth (scrypt y cookie firmada)
+```
+
+| Ruta | Quién entra | Si no corresponde |
+|---|---|---|
+| `/` | Sin sesión | Con sesión, va a su página |
+| `/equipo` | Rol `equipo` | Sin sesión va a `/`; el encargado, a `/encargado` |
+| `/encargado` | Rol `encargado` | Sin sesión va a `/`; el equipo, a `/equipo` |
+
+- **Contraseñas:** scrypt (N=32768, r=8, p=3) con sal aleatoria. Las genera el sistema: 16 caracteres, unos 79 bits.
+- **Cookie** `pmv_sesion`: `httpOnly`, `sameSite=lax`, `secure` en producción, 8 horas. Firmada con HMAC-SHA256; contiene el identificador del acceso, la versión y la caducidad. No va cifrada y no incluye el rol ni el negocio.
+- **En cada petición** se consulta el acceso: debe existir, estar activo y tener la misma versión. De ahí salen el rol y el negocio.
+- **Cierre de sesiones:** restablecer, activar, desactivar o cerrar sesión aumentan la versión. Cerrar sesión cierra ese usuario en todos sus dispositivos y recarga la página. Si la base falla, solo se borra la cookie de ese navegador.
+- **Bloqueo:** 5 intentos fallidos bloquean 15 minutos. El intento se cuenta antes de verificar, en una sola instrucción SQL.
+- **Registro de errores:** las acciones y el cierre de sesión usan `core/errors/registro.ts`, que anota solo el tipo y el código. El mensaje de un error de consulta incluye los parámetros, entre ellos el hash. Los errores no capturados al cargar una página los registra Next.js completos; esas consultas son de lectura y no llevan hashes en sus parámetros.
+- **Dos barreras:** las páginas y acciones comprueban el rol con `exigirRol`; los servicios del panel lo vuelven a exigir.
 
 ## Carpetas
 
 ```text
 src/
-  app/(publico) (encargado) (equipo)   rutas; solo (publico) tiene una página provisional
+  app/(publico)                        inicio de sesión (/)
+  app/(equipo)/equipo                  panel de accesos
+  app/(encargado)/encargado            página provisional
   features/<nombre>/                   model, actions, viewmodel, view/components
+  core/auth                            contraseñas, token y cookie
   core/config                          entorno validado, versión y zona horaria
   core/db                              esquema y cliente de Drizzle
-  core/auth, core/errors               vacías por ahora
-  shared/ui, shared/lib                vacías por ahora
+  core/errors                          errores de permiso, de uso y registro seguro
+  shared/ui                            encabezado y estado de carga
+  shared/lib                           vacía por ahora
 drizzle/                               migraciones generadas
-scripts/                               futura semilla de datos ficticios
-tests/                                 pruebas
+scripts/                               semilla de negocios y usuarios del equipo
+tests/                                 pruebas (apoyo/, acceso/, db/)
 docs/                                  documentación
 ```
 
@@ -86,7 +111,11 @@ Las carpetas vacías contienen un `.gitkeep` para que Git las conserve.
 | Cliente de base de datos y entorno se crean al primer uso | `npm run build` funciona sin secretos |
 | `schema.ts` sin `server-only` | `drizzle-kit` lo carga fuera de Next.js. El cliente sí lo lleva |
 | Listas de valores (roles, orígenes, estados) en `model/` | Una sola definición para la base de datos y la interfaz |
-| `cacheComponents` y `partialPrefetching` activados | Vienen en la plantilla de Next.js 16.4.6. Ver la advertencia siguiente |
-| Fuentes del sistema | Se quitó la descarga de Google Fonts de la plantilla |
+| `cacheComponents` y `partialPrefetching` activados | Vienen en la plantilla de Next.js 16.4.6. Ver la nota siguiente |
+| Atkinson Hyperlegible con `next/font` | Distingue caracteres parecidos. Se descarga al compilar; el navegador no consulta a Google |
+| Sesión sin `use cache: private` | Un acceso desactivado no debe seguir valiendo por una copia guardada |
+| `await connection()` al leer la cookie | La caducidad usa la hora actual, que no puede calcularse al preparar páginas |
+| Sin librería de autenticación | scrypt y HMAC de `node:crypto` cubren el alcance sin dependencias |
+| `clave.ts` y `usuario.ts` con imports relativos | También los ejecuta el script de semilla fuera de Next.js |
 
-**Advertencia para la fase 1:** con `cacheComponents`, leer cookies o datos en cada petición exige envolver esa parte en `<Suspense>`. Antes de programar el acceso hay que leer `node_modules/next/dist/docs/01-app/02-guides/authentication-with-cache-components.md`.
+**Con `cacheComponents`:** leer cookies o datos en cada petición exige envolver esa parte en `<Suspense>`. Las páginas ocultas conservan su estado en el navegador, por eso la contraseña se borra al salir y al cerrar sesión se recarga la página.

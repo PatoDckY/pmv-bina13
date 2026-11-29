@@ -4,6 +4,16 @@
 
 Pruebas con Vitest. Se ejecutan con `npm test`.
 
+| Carpeta o archivo | Qué prueba |
+|---|---|
+| `entorno.test.ts` | Variables de entorno |
+| `acceso/clave-y-token.test.ts` | Contraseñas, firma de la sesión y usuarios |
+| `acceso/sesion-y-permisos.test.ts` | Inicio de sesión, bloqueo, cierre y permisos por rol y negocio |
+| `acceso/fallos-y-panel.test.ts` | Registro de errores sin datos sensibles, cierre de sesión con la base fallando y aviso de acceso desactivado |
+| `apoyo/` | Base de datos en memoria y dobles de Next.js |
+
+Las pruebas de acceso usan una base **en memoria**: no comprueban el SQL del repositorio. Las restricciones de la base se prueban abajo.
+
 ## Base de datos
 
 ```powershell

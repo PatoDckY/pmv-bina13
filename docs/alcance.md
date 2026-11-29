@@ -19,8 +19,14 @@ Probar la hipótesis del experimento EXP-01: el encargado utiliza un registro co
 
 Pedidos de compradores, catálogo, GPS, pagos e integración con WhatsApp.
 
-## Fase 0 (actual)
+## Fase 0
 
-Incluye: proyecto inicializado, carpetas, reglas de ESLint, validación de variables de entorno, esquema, migraciones aplicadas en la base de desarrollo, pruebas de la base en local, una prueba mínima y documentación.
+Proyecto inicializado, carpetas, reglas de ESLint, variables de entorno validadas, esquema, migraciones, pruebas de la base y documentación.
 
-No incluye: pantallas, funcionalidades, acceso, semilla de datos ni publicación.
+## Fase 1
+
+Incluye: inicio y cierre de sesión, roles `equipo` y `encargado`, panel del equipo para crear, restablecer, activar y desactivar accesos, script de semilla y página provisional del encargado.
+
+No incluye: registro público, creación de usuarios del equipo desde el panel, cambio de contraseña por el propio usuario, jornadas, pedidos, observaciones, indicadores ni publicación.
+
+Estado: la bina probó el recorrido en la base de desarrollo el 2026-11-29 y reportó que funcionó. Queda pendiente revisar el código y el diseño.
