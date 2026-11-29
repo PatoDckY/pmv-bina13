@@ -92,8 +92,11 @@ Para el experimento: si un encargado no puede entrar en una jornada elegible (ta
 - Incidente vacío significa sin dato; si no hubo, se escribe «Ninguno».
 - Es **borrador** hasta marcarla como revisada. Revisar con faltantes exige explicación.
 - **Revisada no se edita.** Un error se anota con una corrección: motivo y todos los datos como debieron quedar. El original no cambia y las correcciones no se editan ni se borran.
+- Una corrección con faltantes exige explicación, igual que al revisar.
 - Ninguna observación se borra.
 - Si otra persona guardó antes, no se pisa: se avisa y hay que partir de lo nuevo.
+- Reintentar un envío que sí llegó (lo guardado es igual a lo enviado) cuenta como guardado y no duplica correcciones.
+- Lo escrito sin guardar se conserva al cambiar de página dentro de la aplicación. El navegador avisa antes de recargar o cerrar la pestaña. Se borra al cerrar sesión o al mostrarse el inicio de sesión.
 - La primera consulta y los seguimientos del sistema se muestran solo para consulta.
 - El encargado no la ve ni puede llamarla.
 
@@ -152,6 +155,7 @@ Un dato perdido es "faltante": nunca se convierte en éxito ni en fracaso, y vue
 | Observación solo de jornada preparada, sin cambiar de jornada, revisada fija y horas puestas por la base (0007) | disparador `observaciones_validas` |
 | Las observaciones no se borran ni vacían (0007) | disparadores `observaciones_sin_borrado`, `observaciones_sin_vaciado` |
 | Correcciones con motivo, número único y las mismas reglas de datos (0007) | restricciones `correcciones_observacion_*` |
+| Una corrección con faltantes exige explicación (0008) | `correcciones_observacion_explicada` |
 | Solo se corrige lo revisado; las correcciones no se editan, borran ni vacían (0007) | disparadores `correcciones_observacion_alta_valida`, `correcciones_observacion_inmutables`, `correcciones_observacion_sin_vaciado` |
 | Elegibilidad, motivo y hora de registro no se reescriben | disparador `jornadas_elegibilidad_inmutable` |
 | El motivo de una corrección tiene al menos una letra o número (0005) | `correcciones_elegibilidad_motivo_no_vacio` |
@@ -169,7 +173,7 @@ Un dato perdido es "faltante": nunca se convierte en éxito ni en fracaso, y vue
 
 La marca indica la migración que agregó o cambió la regla.
 
-Las reglas anteriores a la 0007 están aplicadas en la base de desarrollo (2026-11-29); **las de la 0007 solo se han probado en local**. Las anteriores se probaron allí con datos `demo` y `ensayo` que no se guardaron. Las reglas sobre jornadas `piloto` (solo de hoy, nunca `DEMO`, sin borrado) solo se probaron en local; en la base de desarrollo se revisó que estén definidas.
+Las anteriores a la 0008 están aplicadas en la base de desarrollo (2026-11-29); **la de la 0008 solo se ha probado en local**. Las aplicadas se probaron allí con datos `demo` y `ensayo` que no se guardaron. Las reglas sobre jornadas `piloto` (solo de hoy, nunca `DEMO`, sin borrado) solo se probaron en local; en la base de desarrollo se revisó que estén definidas.
 
 `npm run test:db` comprueba las protecciones y `npm run test:recorrido` el recorrido de la aplicación.
 
@@ -216,6 +220,9 @@ Consecuencias que la aplicación debe respetar:
 | Revisar con faltantes | Permitido, con explicación obligatoria |
 | Incidente vacío | Sin dato; «Ninguno» si no hubo |
 | Guardados simultáneos | Se rechaza la versión vieja |
+| Corrección con faltantes | Exige explicación (migración 0008) |
+| Reintento idéntico | Cuenta como guardado |
+| Lo no guardado | Se conserva en la memoria de la pestaña hasta cerrar sesión |
 | Versión | `0.4.0` desde la fase 4 |
 
 ## Decisiones pendientes (revisar con el asesor)

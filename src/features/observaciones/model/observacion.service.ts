@@ -9,9 +9,10 @@ import { formatearMomento } from "@/shared/lib/fecha";
 
 import * as repositorio from "./observacion.repository";
 import {
-  errorAlRevisar,
+  errorSinExplicar,
   esquemaCorreccionObservacion,
   esquemaGuardado,
+  mismosDatos,
   revisarObservacion,
   type DatosObservacion,
 } from "./reglas";
@@ -84,18 +85,22 @@ export async function guardarObservacion(
   if (!leida.success) throw new ErrorDeUso("La solicitud no es válida.");
   const { version, revisar } = leida.data;
   const datos = datosValidos(leida.data.valores);
-  const sinExplicar = revisar ? errorAlRevisar(datos) : null;
+  const sinExplicar = revisar ? errorSinExplicar(datos, "marcarla como revisada") : null;
   if (sinExplicar) throw new ErrorDeUso(sinExplicar);
 
   await exigirJornadaPreparada(jornadaId);
-  const actual = await repositorio.buscar(jornadaId);
-  if (actual?.revisadaEn) throw new ErrorDeUso(YA_REVISADA);
-
+  // Sobre una observación revisada, las dos escrituras no hacen nada.
   const guardado =
     version === null
       ? await repositorio.crear(jornadaId, datos, revisar)
       : await repositorio.actualizarBorrador(jornadaId, new Date(version), datos, revisar);
-  if (!guardado) throw new ErrorDeUso(OTRA_VERSION);
+  if (guardado) return;
+
+  // Si lo guardado es igual a lo enviado, es el reintento de un envío que sí llegó.
+  const actual = await repositorio.buscar(jornadaId);
+  const revisada = Boolean(actual?.revisadaEn);
+  if (actual && revisada === revisar && mismosDatos(soloDatos(actual), datos)) return;
+  throw new ErrorDeUso(revisada ? YA_REVISADA : OTRA_VERSION);
 }
 
 export async function corregirObservacion(
@@ -108,6 +113,8 @@ export async function corregirObservacion(
   if (!leida.success) throw new ErrorDeUso(leida.error.issues[0].message);
   const { numero, motivo } = leida.data;
   const datos = datosValidos(leida.data.valores);
+  const sinExplicar = errorSinExplicar(datos, "guardar la corrección");
+  if (sinExplicar) throw new ErrorDeUso(sinExplicar);
 
   const actual = await repositorio.buscar(jornadaId);
   if (!actual?.revisadaEn) {
@@ -117,5 +124,13 @@ export async function corregirObservacion(
   const guardada =
     numero === siguiente &&
     (await repositorio.insertarCorreccion({ ...datos, jornadaId, numero, motivo }));
-  if (!guardada) throw new ErrorDeUso(OTRA_VERSION);
+  if (guardada) return;
+
+  // No insertó: si la corrección con ese número es igual a la enviada, es el
+  // reintento de un envío que sí llegó. No se agrega otra.
+  const previa = (await repositorio.listarCorrecciones(jornadaId)).find(
+    (c) => c.numero === numero,
+  );
+  if (previa && previa.motivo === motivo && mismosDatos(soloDatos(previa), datos)) return;
+  throw new ErrorDeUso(OTRA_VERSION);
 }

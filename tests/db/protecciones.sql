@@ -403,7 +403,7 @@ SELECT pg_temp.probar('borrar una revisada',
 SELECT pg_temp.probar('vaciar las observaciones', 'TRUNCATE observaciones CASCADE', 'observaciones_sin_vaciado');
 
 -- ---------- 0007: correcciones
-\set alta 'INSERT INTO correcciones_observacion (jornada_id, numero, motivo) VALUES (%L, %s, %L)'
+\set alta 'INSERT INTO correcciones_observacion (jornada_id, numero, motivo, explicacion) VALUES (%L, %s, %L, ''sin datos'')'
 SELECT pg_temp.probar('corregir un borrador',
 	format(:'alta', :jf, 1, 'prueba'), 'correcciones_observacion_sin_revisar');
 SELECT pg_temp.probar('corregir una jornada sin observación',
@@ -417,14 +417,14 @@ FROM (VALUES ('vacío', ''), ('de solo signos', '--'), ('invisible', U&'\200B'),
 SELECT pg_temp.probar('corrección con ' || v.nombre,
 	format('INSERT INTO correcciones_observacion (jornada_id, numero, motivo, %s) VALUES (%L, 1, %L, %s)', v.cols, :jg, 'prueba', v.vals), v.esperado)
 FROM (VALUES
-	('minutos de más', 'minutos_permisos', '1441', 'correcciones_observacion_minutos_en_rango'),
-	('paso sin ayuda', 'paso_ayuda', $s$'Paso 2'$s$, 'correcciones_observacion_paso_solo_con_ayuda'),
-	('paso de solo signos', 'ayuda, paso_ayuda', $s$'navegacion', '..'$s$, 'correcciones_observacion_paso_valido'),
-	('incidente vacío', 'incidente', $s$''$s$, 'correcciones_observacion_incidente_valido'),
+	('minutos de más', 'explicacion, minutos_permisos', $s$'x', 1441$s$, 'correcciones_observacion_minutos_en_rango'),
+	('paso sin ayuda', 'explicacion, paso_ayuda', $s$'x', 'Paso 2'$s$, 'correcciones_observacion_paso_solo_con_ayuda'),
+	('paso de solo signos', 'explicacion, ayuda, paso_ayuda', $s$'x', 'navegacion', '..'$s$, 'correcciones_observacion_paso_valido'),
+	('incidente vacío', 'explicacion, incidente', $s$'x', ''$s$, 'correcciones_observacion_incidente_valido'),
 	('explicación larga', 'explicacion', $s$repeat('a', 301)$s$, 'correcciones_observacion_explicacion_valida'),
-	('minutos en cero', 'minutos_permisos', '0', NULL)) AS v(nombre, cols, vals, esperado);
+	('minutos en cero', 'explicacion, minutos_permisos', $s$'x', 0$s$, NULL)) AS v(nombre, cols, vals, esperado);
 
-INSERT INTO correcciones_observacion (jornada_id, numero, motivo, creado_en) VALUES (:jg, 1, 'prueba', '1999-01-01');
+INSERT INTO correcciones_observacion (jornada_id, numero, motivo, explicacion, creado_en) VALUES (:jg, 1, 'prueba', 'sin datos', '1999-01-01');
 SELECT pg_temp.probar('la base pone la hora de la corrección',
 	$q$DO $v$ BEGIN IF EXISTS (SELECT 1 FROM correcciones_observacion WHERE creado_en < now()) THEN RAISE EXCEPTION USING ERRCODE = '23514'; END IF; END $v$$q$);
 SELECT pg_temp.probar('dos correcciones con el mismo número', format(:'alta', :jg, 1, 'otra'), 'correcciones_observacion_numero');
@@ -435,6 +435,26 @@ SELECT pg_temp.probar('borrar una corrección de observación',
 	'DELETE FROM correcciones_observacion', 'correcciones_observacion_inmutables');
 SELECT pg_temp.probar('vaciar las correcciones de observación',
 	'TRUNCATE correcciones_observacion', 'correcciones_observacion_sin_vaciado');
+
+-- ---------- 0008: una corrección con faltantes exige explicarlos
+-- Los siete datos obligatorios; en cada caso se omite uno.
+CREATE TEMP TABLE obligatorios (col text, valor text);
+INSERT INTO obligatorios VALUES ('consulta', 'true'), ('folio', 'false'), ('ayuda', $s$'ninguna'$s$),
+	('minutos_preparacion', '0'), ('minutos_correccion', '0'), ('minutos_permisos', '0'), ('falla_acceso', 'false');
+
+SELECT pg_temp.probar('corrección completa sin explicación',
+	format('INSERT INTO correcciones_observacion (jornada_id, numero, motivo, %s) VALUES (%L, 3, %L, %s)',
+		string_agg(col, ', '), :jg, 'prueba', string_agg(valor, ', ')))
+FROM obligatorios;
+SELECT pg_temp.probar('corrección sin ' || falta.col || ' y sin explicación',
+	format('INSERT INTO correcciones_observacion (jornada_id, numero, motivo, %s) VALUES (%L, 3, %L, %s)',
+		string_agg(o.col, ', '), :jg, 'prueba', string_agg(o.valor, ', ')),
+	'correcciones_observacion_explicada')
+FROM obligatorios AS falta JOIN obligatorios AS o ON o.col <> falta.col GROUP BY falta.col;
+SELECT pg_temp.probar('corrección vacía sin explicación',
+	format('INSERT INTO correcciones_observacion (jornada_id, numero, motivo) VALUES (%L, 3, %L)', :jg, 'prueba'),
+	'correcciones_observacion_explicada');
+SELECT pg_temp.probar('corrección vacía con explicación', format(:'alta', :jg, 3, 'prueba'));
 
 \o
 \echo

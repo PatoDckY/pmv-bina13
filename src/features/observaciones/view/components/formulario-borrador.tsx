@@ -27,7 +27,10 @@ export function FormularioBorrador({ guardadaTexto, controles }: Props) {
       <p role="status" className="font-semibold">
         {estado}
       </p>
-      <CamposObservacion valores={controles.valores} cambiar={controles.cambiar} />
+      {/* Mientras se guarda no se cambia lo enviado. */}
+      <fieldset disabled={controles.guardando} className="flex min-w-0 flex-col gap-5">
+        <CamposObservacion valores={controles.valores} cambiar={controles.cambiar} />
+      </fieldset>
 
       <p className="text-sm">
         {sinDato.length === 0

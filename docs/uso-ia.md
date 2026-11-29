@@ -17,6 +17,8 @@
 | 2026-11-29 | Claude Code (Claude Sonnet 5.5), con consultas de solo lectura a Vercel y Neon | Plan de publicación, `vercel.json`, `npm run destino`, su prueba y la guía de publicación. Aprobamos el plan en el chat | **Pendiente** | Revisar la guía y los términos de Vercel; publicar y verificar |
 | 2026-11-29 | Claude (chat) | Revisó la publicación y redactó el prompt de dos correcciones y de la fase 4 (observación diaria) | **Pendiente** | Revisar sus hallazgos y el prompt |
 | 2026-11-29 | Claude Code (Claude Sonnet 5.5), con consultas de solo lectura a Neon y GitHub | Espacio perdido en la nota de los pedidos, su prueba y actualización de la guía de publicación con lo que se pudo comprobar | **Pendiente** | Revisar la guía y responder sus preguntas pendientes |
-| 2026-11-29 | Claude Code (Claude Sonnet 5.5) | Fase 4: propuesta de edición y reglas, migración 0007, observación diaria, pruebas, recorrido local y en navegador, y documentación. Aprobamos la propuesta en el chat | **Pendiente** | Revisar reglas, SQL, código y diseño; aplicar la 0007 y probar la fase |
+| 2026-11-29 | Claude Code (Claude Sonnet 5.5) | Fase 4: propuesta de edición y reglas, migración 0007, observación diaria, pruebas, recorrido local y en navegador, y documentación. Aprobamos la propuesta en el chat. Con autorización en el chat: aplicó la 0007 en la base de desarrollo y la verificó | **Pendiente** | Revisar reglas, SQL, código y diseño; probar la fase |
+| 2026-11-29 | Claude (chat) | Revisó la fase 4, detectó correcciones y redactó su prompt | **Pendiente** | Revisar sus hallazgos, el prompt y las correcciones resultantes |
+| 2026-11-29 | Claude Code (Claude Sonnet 5.5) | Tres correcciones de la fase 4 que indicamos en el chat, la migración 0008, sus pruebas y la comprobación en el navegador con una base local desechable | **Pendiente** | Revisar las correcciones y el SQL; aplicar la 0008 y probar |
 
 Completen la cuarta columna cuando hagan su revisión.

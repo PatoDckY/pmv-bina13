@@ -11,7 +11,8 @@ Fuente: `src/core/db/schema.ts`. Migraciones:
 | `0004_acceso_con_usuario.sql` | Usuario, estado y sesión en `accesos` | Aplicada el 2026-11-29 |
 | `0005_captura_jornadas_pedidos.sql` | Formato de folio, textos, notas, fechas, piloto y preparación | Aplicada el 2026-11-29 |
 | `0006_seguimiento_y_consulta.sql` | Estado en el seguimiento, texto de la acción, primera consulta única y registros inmutables | Aplicada el 2026-11-29 |
-| `0007_observacion_diaria.sql` | Reglas de la observación, versión guardada y correcciones | **No aplicada** |
+| `0007_observacion_diaria.sql` | Reglas de la observación, versión guardada y correcciones | Aplicada el 2026-11-29 |
+| `0008_correccion_explicada.sql` | Una corrección con faltantes exige explicación | **No aplicada** |
 
 "Nulo: sí" significa que el dato puede faltar. Nulo no es cero ni "no". Las horas se guardan con zona horaria. Los `id` son UUID.
 
@@ -126,7 +127,7 @@ Los textos tienen de 1 a 300 caracteres con al menos una letra o número. Una ob
 | motivo | texto | no | Razón de la corrección, 1 a 300 caracteres; sin datos personales |
 | creado_en | fecha y hora | no | Momento; lo pone la base |
 
-Las filas solo se agregan. El encargado nunca ve esta tabla.
+Si falta algún dato obligatorio, `explicacion` es obligatoria (0008). Las filas solo se agregan. El encargado nunca ve esta tabla.
 
 ## eventos
 

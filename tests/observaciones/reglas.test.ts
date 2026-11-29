@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  errorAlRevisar,
+  coincide,
+  errorSinExplicar,
   esquemaCorreccionObservacion,
   faltantes,
   MINUTOS_MAXIMOS,
@@ -103,14 +104,36 @@ describe("textos", () => {
 
 describe("revisar", () => {
   it("completa no exige explicación", () => {
-    expect(errorAlRevisar(datos())).toBeNull();
+    expect(errorSinExplicar(datos(), "revisar")).toBeNull();
   });
 
   it("con faltantes los nombra y exige explicarlos", () => {
     const incompleta = datos({ consulta: null, minutosPermisos: "" });
 
-    expect(errorAlRevisar(incompleta)).toContain("Consultó la vista, Minutos de permisos");
-    expect(errorAlRevisar({ ...incompleta, explicacion: "No se midió" })).toBeNull();
+    expect(errorSinExplicar(incompleta, "revisar")).toContain(
+      "Consultó la vista, Minutos de permisos",
+    );
+    expect(errorSinExplicar({ ...incompleta, explicacion: "No se midió" }, "revisar")).toBeNull();
+  });
+});
+
+describe("comparar lo enviado con lo guardado", () => {
+  const guardados = datos({ explicacion: "Nota" });
+
+  it("ignora los espacios y el paso que no aplica", () => {
+    const escrito = { ...completos, explicacion: "  Nota ", pasoAyuda: "x", minutosPermisos: "00" };
+
+    expect(coincide(escrito, guardados)).toBe(true);
+  });
+
+  it.each([
+    { explicacion: "Otra" },
+    { explicacion: "" },
+    { consulta: null },
+    { minutosPermisos: "" },
+    { minutosPermisos: "mal" },
+  ])("distingue %o", (cambio) => {
+    expect(coincide({ ...completos, explicacion: "Nota", ...cambio }, guardados)).toBe(false);
   });
 });
 

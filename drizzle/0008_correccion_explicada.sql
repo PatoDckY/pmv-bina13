@@ -1,0 +1,3 @@
+-- Una corrección con datos faltantes exige explicarlos, como al revisar. Falla sin
+-- cambiar nada si ya hubiera una corrección sin explicación.
+ALTER TABLE "correcciones_observacion" ADD CONSTRAINT "correcciones_observacion_explicada" CHECK ("correcciones_observacion"."explicacion" IS NOT NULL OR ("correcciones_observacion"."consulta" IS NOT NULL AND "correcciones_observacion"."folio" IS NOT NULL AND "correcciones_observacion"."ayuda" IS NOT NULL AND "correcciones_observacion"."minutos_preparacion" IS NOT NULL AND "correcciones_observacion"."minutos_correccion" IS NOT NULL AND "correcciones_observacion"."minutos_permisos" IS NOT NULL AND "correcciones_observacion"."falla_acceso" IS NOT NULL));

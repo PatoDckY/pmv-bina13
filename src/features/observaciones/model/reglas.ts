@@ -166,10 +166,24 @@ export const esquemaGuardado = z.object({
   revisar: z.boolean(),
 });
 
-export function errorAlRevisar(datos: DatosObservacion): string | null {
+// Al revisar y al corregir: lo que falte debe quedar explicado. La base exige lo
+// mismo (*_revision_explicada y correcciones_observacion_explicada).
+export function errorSinExplicar(datos: DatosObservacion, antesDe: string): string | null {
   const sinDato = faltantes(datos);
   if (sinDato.length === 0 || datos.explicacion) return null;
-  return `Faltan datos (${sinDato.join(", ")}): explica por qué antes de marcarla como revisada.`;
+  return `Faltan datos (${sinDato.join(", ")}): explica por qué antes de ${antesDe}.`;
+}
+
+// ¿Lo escrito, ya normalizado, es exactamente lo guardado?
+export function mismosDatos(a: DatosObservacion, b: DatosObservacion): boolean {
+  return (Object.keys(SIN_RESPUESTAS) as (keyof DatosObservacion)[]).every(
+    (campo) => a[campo] === b[campo],
+  );
+}
+
+export function coincide(valores: ValoresObservacion, guardados: DatosObservacion): boolean {
+  const revision = revisarObservacion(valores);
+  return revision.ok && mismosDatos(revision.datos, guardados);
 }
 
 export const esquemaCorreccionObservacion = z.object({

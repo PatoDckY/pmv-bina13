@@ -1,5 +1,6 @@
 import { AVISO_DATOS_PERSONALES } from "../../../../shared/lib/texto";
 import type { ControlesCorreccionObservacion } from "../../model/formularios";
+import { faltantes } from "../../model/reglas";
 import type { ObservacionVista } from "../../model/vista";
 import { CamposObservacion } from "./campos-observacion";
 import { DatosObservacion } from "./datos-observacion";
@@ -45,18 +46,26 @@ export function ObservacionRevisada({ observacion, controles }: Props) {
               Parte de los últimos datos: cambia solo lo equivocado. El registro revisado no cambia
               y la corrección no se puede editar ni borrar.
             </p>
-            <CamposObservacion valores={controles.valores} cambiar={controles.cambiar} />
-            <label className="flex flex-col gap-1.5 font-semibold">
-              Motivo de la corrección
-              <textarea
-                value={controles.motivo}
-                // Sin maxLength: recortaría lo pegado sin avisar.
-                rows={3}
-                onChange={(e) => controles.escribirMotivo(e.target.value)}
-                className="campo font-normal"
-              />
-              <span className="text-sm font-normal">{AVISO_DATOS_PERSONALES}</span>
-            </label>
+            {/* Mientras se guarda no se cambia lo enviado. */}
+            <fieldset disabled={controles.guardando} className="flex min-w-0 flex-col gap-5">
+              <CamposObservacion valores={controles.valores} cambiar={controles.cambiar} />
+              <label className="flex flex-col gap-1.5 font-semibold">
+                Motivo de la corrección
+                <textarea
+                  value={controles.motivo}
+                  // Sin maxLength: recortaría lo pegado sin avisar.
+                  rows={3}
+                  onChange={(e) => controles.escribirMotivo(e.target.value)}
+                  className="campo font-normal"
+                />
+                <span className="text-sm font-normal">{AVISO_DATOS_PERSONALES}</span>
+              </label>
+            </fieldset>
+            {faltantes(controles.valores).length > 0 && (
+              <p className="text-sm">
+                Quedan como faltante: {faltantes(controles.valores).join(", ")}.
+              </p>
+            )}
             {controles.error && (
               <p role="alert" className="aviso-error">
                 {controles.error}

@@ -117,6 +117,8 @@ Formulario → registrarSeguimientoAccion → seguimientos
 - Solo el rol `equipo`: la página, las acciones y el servicio lo exigen. Las consultas del encargado no leen estas tablas.
 - Cada escritura toca una tabla; no hace falta `db.batch`.
 - **Versiones:** el borrador se guarda solo si `actualizada_en` sigue siendo la que se estaba editando. Una corrección se guarda solo si su número está libre.
+- **Reintentos:** si no se pudo escribir pero lo guardado es igual a lo enviado, se responde éxito.
+- **Sin guardar:** `shared/lib/sin-guardar.ts` lo mantiene en la memoria de la pestaña (nunca en el almacenamiento del navegador). Cerrar sesión y la pantalla de inicio lo borran.
 - La base pone las horas e impide editar lo revisado y borrar (disparadores de la 0007).
 - Lo que registró el sistema se muestra al lado y no llena ningún campo.
 - Los datos faltantes se calculan con una regla del Model; no se calcula uso completo.

@@ -32,7 +32,7 @@ Mientras la primera pregunta siga abierta, **no capturen datos en la dirección 
 6. ¿Se probó el recorrido con `DEMO` (paso 5)?
 7. ¿Se revisó que el plan de Vercel admita este uso?
 
-La versión `0.4.0` necesita la migración `0007`: aplíquenla en la base de producción **antes** del push a `main`. En una base vacía, `db:migrate` aplica las 8 y después hace falta `semilla`.
+La versión `0.4.0` necesita las migraciones `0007` y `0008`: aplíquenlas en la base de producción **antes** del push a `main`. En una base vacía, `db:migrate` aplica las 9 y después hace falta `semilla`.
 
 ## Entornos
 
@@ -100,7 +100,7 @@ Repite `npm run destino` antes de cada uno.
 npm run db:migrate
 ```
 
-Comprueba en el editor SQL de Neon, en el proyecto de producción, que haya 8 migraciones (de la 0000 a la 0007):
+Comprueba en el editor SQL de Neon, en el proyecto de producción, que haya 9 migraciones (de la 0000 a la 0008):
 
 ```sql
 SELECT count(*) FROM drizzle.__drizzle_migrations;

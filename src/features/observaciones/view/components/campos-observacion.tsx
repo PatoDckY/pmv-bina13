@@ -125,7 +125,7 @@ export function CamposObservacion({ valores, cambiar }: Props) {
       />
       <Texto
         nombre="Explicación"
-        ayuda="Obligatoria para marcar como revisada si falta algún dato."
+        ayuda="Obligatoria si falta algún dato al marcar como revisada o al corregir."
         valor={valores.explicacion}
         escribir={(explicacion) => cambiar({ explicacion })}
       />

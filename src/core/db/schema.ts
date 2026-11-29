@@ -246,6 +246,11 @@ export const correccionesObservacion = pgTable(
     check("correcciones_observacion_numero_positivo", sql`${t.numero} >= 1`),
     check("correcciones_observacion_motivo_valido", textoValido(t.motivo)),
     ...reglasX01("correcciones_observacion", t),
+    // Como al revisar: una corrección con datos faltantes exige explicarlos (0008).
+    check(
+      "correcciones_observacion_explicada",
+      sql`${t.explicacion} IS NOT NULL OR (${t.consulta} IS NOT NULL AND ${t.folio} IS NOT NULL AND ${t.ayuda} IS NOT NULL AND ${t.minutosPreparacion} IS NOT NULL AND ${t.minutosCorreccion} IS NOT NULL AND ${t.minutosPermisos} IS NOT NULL AND ${t.fallaAcceso} IS NOT NULL)`,
+    ),
   ],
 );
 

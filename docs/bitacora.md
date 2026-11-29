@@ -45,3 +45,7 @@
 | 2026-11-29 | 0.4.0 | Fase 4: observación diaria (X01) con borrador, revisión, correcciones completas y consulta de lo registrado por el sistema. Aprobamos en el chat la propuesta de edición y reglas | Paso 5 del recorrido del PMV |
 | 2026-11-29 | 0.4.0 | Migración `0007_observacion_diaria`: rangos y textos, revisión explicada, versión guardada, lo revisado fijo, sin borrado y tabla de correcciones. 193 casos en local. **No aplicada** | Que la base exija las reglas de la observación |
 | 2026-11-29 | 0.4.0 | Recorrido en el navegador con una base local desechable: borrador, revisión, corrección, 390 px sin desplazamiento horizontal y encargado devuelto a su página | Comprobar la fase sin tocar Neon |
+| 2026-11-29 | 0.4.0 | Se aplicó la migración 0007 en la base de desarrollo. 18 de 18 casos en un bloque que se deshace, con una jornada `demo`; no quedó ningún dato ni se creó ninguna jornada piloto | Dejar la base de desarrollo al día |
+| 2026-11-29 | 0.4.0 | Lo escrito en la observación sin guardar se conserva al cambiar de página, avisa antes de cerrar la pestaña y se borra al cerrar sesión | Se perdía sin avisar |
+| 2026-11-29 | 0.4.0 | Migración `0008_correccion_explicada` y la misma regla en la aplicación. 203 casos en local. **No aplicada** | Una corrección podía dejar faltantes sin explicar |
+| 2026-11-29 | 0.4.0 | Reintentar un envío que sí llegó cuenta como guardado, sin duplicar correcciones | Decía que no se habían guardado los cambios |

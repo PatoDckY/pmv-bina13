@@ -57,6 +57,13 @@
       "when": 1795983437004,
       "tag": "0007_observacion_diaria",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795985812651,
+      "tag": "0008_correccion_explicada",
+      "breakpoints": true
     }
   ]
 }

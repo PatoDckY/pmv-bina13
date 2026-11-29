@@ -29,7 +29,7 @@ Incluye: observación diaria (X01) sobre una jornada preparada, borrador, revisi
 
 No incluye: uso completo, indicadores ni exportación. Tampoco jornadas piloto de prueba.
 
-Estado: probada en bases locales desechables y en el navegador con una base local. La migración 0007 **no** está aplicada en desarrollo ni en producción; la bina todavía no ha probado la fase.
+Estado: probada en bases locales desechables y en el navegador con una base local. La migración 0007 está aplicada en la base de desarrollo y la 0008 todavía no; ninguna en producción; la bina todavía no ha probado la fase.
 
 ## Fase 3
 

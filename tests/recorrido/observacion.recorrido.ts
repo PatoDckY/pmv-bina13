@@ -125,11 +125,39 @@ describe("borrador", () => {
     expect((await leer()).datos).toMatchObject({ consulta: true, minutosPreparacion: null });
   });
 
+  it("reintentar un envío que sí llegó cuenta como guardado y no cambia nada", async () => {
+    const { version } = await leer();
+    const envio = { consulta: true, incidente: "INCIDENTE-PRIVADO", minutosCorreccion: "3" };
+    await guardar(envio, version);
+    const guardada = await leer();
+
+    // La respuesta se perdió: se repite con la misma versión, ya vieja.
+    await expect(guardar(envio, version)).resolves.toBeUndefined();
+
+    expect(await leer()).toEqual(guardada);
+    // Igual contenido pero pidiendo revisar no es el mismo envío.
+    await expect(guardar(envio, version, true)).rejects.toThrow("Faltan datos");
+  });
+
+  it("reintentar la primera captura también cuenta como guardada", async () => {
+    const guardada = await leer();
+    const { datos } = guardada;
+
+    await expect(
+      guardar(
+        { consulta: datos.consulta, incidente: datos.incidente, minutosCorreccion: "3" },
+        null,
+      ),
+    ).resolves.toBeUndefined();
+    expect(await leer()).toEqual(guardada);
+    expect(await obtenerDb().select().from(observaciones)).toHaveLength(1);
+  });
+
   it("dos guardados a la vez sobre la misma versión: solo entra uno", async () => {
     const { version } = await leer();
     const resultados = await Promise.allSettled([
-      guardar({ consulta: true }, version),
-      guardar({ consulta: false }, version),
+      guardar({ folio: true }, version),
+      guardar({ folio: false }, version),
     ]);
 
     expect(resultados.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
@@ -137,7 +165,11 @@ describe("borrador", () => {
 
   it("no admite correcciones", async () => {
     await expect(
-      corregirObservacion(equipo, jornada, { valores: SIN_RESPUESTAS, numero: 1, motivo: "x" }),
+      corregirObservacion(equipo, jornada, {
+        valores: { ...SIN_RESPUESTAS, explicacion: "Sin datos" },
+        numero: 1,
+        motivo: "x",
+      }),
     ).rejects.toThrow("Solo se corrige");
   });
 });
@@ -148,6 +180,14 @@ describe("revisión y correcciones", () => {
     await expect(guardar({}, version, true)).rejects.toThrow("Faltan datos");
 
     await guardar({ explicacion: "EXPLICACION-PRIVADA" }, version, true);
+    const primera = await leer();
+    // Reintento de la revisión: éxito, sin cambiar la hora.
+    await guardar({ explicacion: "EXPLICACION-PRIVADA" }, version, true);
+    expect(await leer()).toEqual(primera);
+    // Guardarlo como borrador no es el mismo envío.
+    await expect(guardar({ explicacion: "EXPLICACION-PRIVADA" }, version)).rejects.toThrow(
+      "ya está revisada",
+    );
 
     const revisada = await leer();
     expect(revisada.revisadaTexto).not.toBeNull();
@@ -160,14 +200,40 @@ describe("revisión y correcciones", () => {
     expect((await leer()).datos.explicacion).toBe("EXPLICACION-PRIVADA");
   });
 
+  it("una corrección con faltantes y sin explicación no se guarda", async () => {
+    await expect(
+      corregirObservacion(equipo, jornada, {
+        valores: { ...SIN_RESPUESTAS, consulta: true },
+        numero: 1,
+        motivo: "x",
+      }),
+    ).rejects.toThrow("Faltan datos");
+    expect(await obtenerDb().select().from(correccionesObservacion)).toHaveLength(0);
+  });
+
   it("la corrección guarda todos los datos y el original no cambia", async () => {
     const envio = {
-      valores: { ...SIN_RESPUESTAS, consulta: true, minutosPermisos: "0" },
+      valores: {
+        ...SIN_RESPUESTAS,
+        consulta: true,
+        minutosPermisos: "0",
+        explicacion: "No se midió el resto",
+      },
       numero: 1,
       motivo: "Se confirmó la consulta",
     };
     await corregirObservacion(equipo, jornada, envio);
-    await expect(corregirObservacion(equipo, jornada, envio)).rejects.toThrow("otra versión");
+    // Reintento: éxito sin duplicar. Con otro contenido, no.
+    await expect(corregirObservacion(equipo, jornada, envio)).resolves.toBeUndefined();
+    await expect(
+      corregirObservacion(equipo, jornada, { ...envio, motivo: "Otro motivo" }),
+    ).rejects.toThrow("otra versión");
+    await expect(
+      corregirObservacion(equipo, jornada, {
+        ...envio,
+        valores: { ...envio.valores, minutosPermisos: "5" },
+      }),
+    ).rejects.toThrow("otra versión");
     await expect(
       corregirObservacion(equipo, jornada, { ...envio, numero: 3 }),
     ).rejects.toThrow("otra versión");
@@ -175,9 +241,24 @@ describe("revisión y correcciones", () => {
     const guardada = await leer();
     expect(guardada.datos).toMatchObject({ consulta: null, explicacion: "EXPLICACION-PRIVADA" });
     expect(guardada.correcciones).toMatchObject([
-      { numero: 1, datos: { consulta: true, minutosPermisos: 0, explicacion: null } },
+      { numero: 1, datos: { consulta: true, minutosPermisos: 0, folio: null } },
     ]);
     expect(await obtenerDb().select().from(correccionesObservacion)).toHaveLength(1);
+  });
+
+  it("dos envíos iguales a la vez dejan una sola corrección", async () => {
+    const envio = {
+      valores: { ...SIN_RESPUESTAS, explicacion: "Doble envío" },
+      numero: 2,
+      motivo: "Doble envío",
+    };
+
+    await Promise.all([
+      corregirObservacion(equipo, jornada, envio),
+      corregirObservacion(equipo, jornada, envio),
+    ]);
+
+    expect(await obtenerDb().select().from(correccionesObservacion)).toHaveLength(2);
   });
 });
 
@@ -197,7 +278,7 @@ describe("el encargado", () => {
     for (const accion of [
       () => guardarObservacionAccion(jornada, { valores: {}, version: null, revisar: false }),
       () =>
-        corregirObservacionAccion(jornada, { valores: SIN_RESPUESTAS, numero: 2, motivo: "x" }),
+        corregirObservacionAccion(jornada, { valores: SIN_RESPUESTAS, numero: 3, motivo: "x" }),
     ]) {
       await expect(accion()).rejects.toEqual(new Redireccion("/encargado"));
     }
