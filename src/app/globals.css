@@ -2,12 +2,18 @@
 
 /* Colores del proyecto. Solo tema claro. */
 @theme {
-  --color-agua: #0b3a53;
-  --color-garrafon: #1670b8;
-  --color-garrafon-oscuro: #10568e;
-  --color-hielo: #eef6fa;
-  --color-linea: #c5dbe7;
-  --color-activo: #1e7a4f;
+  --color-tinta: #0e2438;
+  --color-suave: #47627a;
+  --color-barra: #0b3556;
+  --color-garrafon: #1257b5;
+  --color-garrafon-oscuro: #0e4592;
+  --color-garrafon-claro: #bfddf6;
+  --color-seleccion: #e3f0fb;
+  --color-fondo: #f3f7fa;
+  --color-linea: #d5e1ec;
+  --color-borde: #6c8aa6;
+  --color-activo: #1b7048;
+  --color-atencion: #855000;
   --color-peligro: #b3261e;
 }
 
@@ -18,8 +24,8 @@
 
 @layer base {
   body {
-    background: var(--color-hielo);
-    color: var(--color-agua);
+    background: var(--color-fondo);
+    color: var(--color-tinta);
     font-family: var(--font-sans);
     color-scheme: light;
   }
@@ -29,22 +35,35 @@
     outline-offset: 2px;
   }
 
-  header :focus-visible {
+  /* Sobre la barra oscura el foco se dibuja en blanco. */
+  .barra :focus-visible {
     outline-color: white;
   }
 }
 
 @layer components {
+  .barra {
+    @apply bg-barra text-white;
+  }
+
+  .titulo {
+    @apply text-3xl leading-tight font-extrabold sm:text-[2.5rem];
+  }
+
+  .titulo-seccion {
+    @apply text-[1.375rem] leading-snug font-extrabold;
+  }
+
   .superficie {
     @apply border-linea rounded-lg border bg-white;
   }
 
   .campo {
-    @apply w-full rounded-md border border-[#6f93a8] bg-white px-3 py-2.5 text-base disabled:bg-hielo;
+    @apply border-borde text-tinta disabled:bg-fondo min-h-11 w-full rounded-md border bg-white px-3 py-2.5 text-base;
   }
 
   .boton {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border-2 border-transparent px-4 py-2 font-semibold disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border-2 border-transparent px-4 py-2 font-semibold disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .boton-primario {
@@ -52,7 +71,7 @@
   }
 
   .boton-secundario {
-    @apply border-garrafon text-garrafon-oscuro hover:bg-hielo bg-white;
+    @apply border-garrafon text-garrafon hover:bg-seleccion hover:text-garrafon-oscuro bg-white;
   }
 
   .boton-peligro {
@@ -63,13 +82,18 @@
     @apply border-white/70 text-white hover:bg-white/15;
   }
 
+  /* El botón principal de un formulario o de un panel. */
+  .boton-grande {
+    @apply min-h-13 text-lg font-extrabold;
+  }
+
   .aviso-error {
     @apply border-peligro text-peligro rounded-md border-2 bg-white px-4 py-3 font-semibold;
   }
 
   /* El estado se lee en el texto; el color y el punto solo lo refuerzan. */
   .estado {
-    @apply inline-flex items-center gap-2 font-semibold before:size-2.5 before:rounded-full before:bg-current;
+    @apply inline-flex items-center gap-2 font-semibold before:size-2.5 before:shrink-0 before:rounded-full before:bg-current;
   }
 
   .estado-activo {
@@ -81,7 +105,7 @@
   }
 
   .estado-bloqueado {
-    color: #8a5300;
+    @apply text-atencion;
   }
 
   /* Talón recortable de la contraseña, con muescas a los lados de la línea de corte. */
@@ -96,7 +120,7 @@
   .talon-corte::before,
   .talon-corte::after {
     content: "";
-    @apply border-garrafon bg-hielo absolute -top-[11px] size-5 rounded-full border-2;
+    @apply border-garrafon bg-fondo absolute -top-[11px] size-5 rounded-full border-2;
   }
 
   .talon-corte::before {
@@ -110,14 +134,24 @@
   }
 
   .aviso-atencion {
-    @apply rounded-md border-2 border-[#8a5300] bg-white px-4 py-3 font-semibold text-[#8a5300];
+    @apply border-atencion text-atencion rounded-md border-2 bg-white px-4 py-3 font-semibold;
   }
 
   .opcion {
-    @apply border-linea has-checked:border-garrafon has-checked:bg-hielo inline-flex min-h-11 min-w-20 cursor-pointer items-center gap-2 rounded-md border-2 bg-white px-4 font-semibold;
+    @apply border-borde has-checked:border-garrafon has-checked:bg-seleccion inline-flex min-h-11 min-w-20 cursor-pointer items-center gap-2 rounded-md border-2 bg-white px-4 font-semibold;
+  }
+
+  /* Opciones unidas en una sola barra. El hueco de 2px dibuja las divisiones,
+     también cuando en pantallas angostas pasan a otro renglón. */
+  .segmentos {
+    @apply border-garrafon bg-garrafon flex flex-wrap gap-0.5 overflow-hidden rounded-md border-2;
+  }
+
+  .segmento {
+    @apply text-barra has-checked:bg-seleccion flex min-h-12 flex-auto cursor-pointer items-center justify-center gap-1 bg-white px-1.5 text-[0.9375rem] font-semibold;
   }
 
   .enlace-seccion {
-    @apply inline-flex min-h-11 items-center rounded-md px-3 font-semibold hover:bg-white/15 aria-[current=page]:bg-white aria-[current=page]:text-agua;
+    @apply aria-[current=page]:text-barra inline-flex min-h-11 items-center rounded-md px-3 font-semibold hover:bg-white/15 aria-[current=page]:bg-white;
   }
 }

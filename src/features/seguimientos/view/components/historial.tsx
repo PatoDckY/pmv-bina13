@@ -8,7 +8,7 @@ export function Historial({ seguimientos }: { seguimientos: SeguimientoVista[] }
         <li key={s.id} className="py-2">
           {/* wrap-anywhere y no break-words: solo así una palabra larga no ensancha la página. */}
           <p className="wrap-anywhere whitespace-pre-line">{s.accion}</p>
-          <p className="text-sm">
+          <p className="text-suave text-sm">
             Responsable: {ETIQUETAS_RESPONSABLE[s.responsable]}. {s.registradoTexto}. El pedido
             estaba: {ETIQUETAS_ESTADO[s.estadoPedido].toLowerCase()}.
           </p>

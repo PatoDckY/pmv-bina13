@@ -18,8 +18,8 @@ function mostrarEnPantallaAngosta(panel: HTMLElement | null) {
 export function PanelSeguimiento({ pedido, controles }: Props) {
   if (!pedido) {
     return (
-      <section aria-label="Seguimiento" className="superficie p-5">
-        <h2 className="text-xl font-bold">Seguimiento</h2>
+      <section aria-label="Seguimiento" className="superficie border-t-garrafon border-t-6 p-4 sm:p-6">
+        <h2 className="titulo-seccion">Seguimiento</h2>
         <p className="mt-2">Elige un pedido de la lista para registrar su seguimiento.</p>
       </section>
     );
@@ -29,13 +29,13 @@ export function PanelSeguimiento({ pedido, controles }: Props) {
     <section
       ref={mostrarEnPantallaAngosta}
       aria-label="Seguimiento"
-      className="superficie border-garrafon flex scroll-mt-4 flex-col gap-4 border-2 p-5"
+      className="superficie border-t-garrafon flex scroll-mt-4 flex-col gap-5 border-t-6 p-4 sm:p-6"
     >
       <div>
-        <h2 className="text-xl font-bold">
+        <h2 className="text-[1.625rem] leading-snug font-extrabold break-all">
           Pedido <span className="font-mono">{pedido.folio}</span>
         </h2>
-        <p className="mt-1">
+        <p className="text-suave mt-1.5">
           Registrar un seguimiento no cambia el pedido: sigue pendiente hasta que el negocio
           verifique.
         </p>
@@ -47,7 +47,7 @@ export function PanelSeguimiento({ pedido, controles }: Props) {
           evento.preventDefault();
           controles.registrar();
         }}
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-5"
       >
         <label className="flex flex-col gap-1.5 font-semibold">
           Acción
@@ -58,16 +58,16 @@ export function PanelSeguimiento({ pedido, controles }: Props) {
             onChange={(e) => controles.escribirAccion(e.target.value)}
             className="campo font-normal"
           />
-          <span className="text-sm font-normal">
+          <span className="text-suave text-sm font-normal">
             Hasta {LARGO_MAXIMO_ACCION} caracteres. {AVISO_DATOS_PERSONALES}
           </span>
         </label>
 
         <fieldset>
           <legend className="font-semibold">Responsable</legend>
-          <div className="mt-1.5 flex flex-wrap gap-2">
+          <div className="segmentos mt-1.5">
             {RESPONSABLES.map((valor) => (
-              <label key={valor} className="opcion">
+              <label key={valor} className="segmento">
                 <input
                   type="radio"
                   name="responsable"
@@ -88,7 +88,7 @@ export function PanelSeguimiento({ pedido, controles }: Props) {
         <button
           type="submit"
           disabled={controles.guardando}
-          className="boton boton-primario self-start"
+          className="boton boton-primario boton-grande"
         >
           {controles.guardando ? "Registrando…" : "Registrar seguimiento"}
         </button>
@@ -98,8 +98,8 @@ export function PanelSeguimiento({ pedido, controles }: Props) {
       </form>
 
       {pedido.seguimientos.length > 0 && (
-        <div>
-          <h3 className="font-bold">Registrados</h3>
+        <div className="border-linea border-t pt-4">
+          <h3 className="text-lg font-extrabold">Registrados</h3>
           <Historial seguimientos={pedido.seguimientos} />
         </div>
       )}

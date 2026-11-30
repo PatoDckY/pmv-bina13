@@ -20,7 +20,7 @@ async function Contenido() {
       <Encabezado usuario={sesion.usuario} amplio>
         <CerrarSesionScreen />
       </Encabezado>
-      <main className="mx-auto w-full max-w-6xl px-4 py-8">
+      <main className="mx-auto w-full max-w-[85rem] px-4 py-6 sm:p-8">
         {/* key: al cambiar de jornada no se conserva lo escrito en la anterior. */}
         <EncargadoScreen key={vista.jornada?.id ?? "sin-jornada"} vista={vista} />
       </main>
@@ -30,7 +30,7 @@ async function Contenido() {
 
 export default function PaginaEncargado() {
   return (
-    <Suspense fallback={<main className="mx-auto w-full max-w-6xl px-4"><Cargando /></main>}>
+    <Suspense fallback={<main className="mx-auto w-full max-w-[85rem] px-4 sm:px-8"><Cargando /></main>}>
       <Contenido />
     </Suspense>
   );

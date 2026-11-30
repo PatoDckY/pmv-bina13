@@ -24,7 +24,7 @@ export function CambiosSinGuardar({ valores, descartar }: Props) {
   return (
     <section
       aria-labelledby="sin-guardar-titulo"
-      className="superficie flex flex-col items-start gap-4 border-2 border-[#8a5300] p-5"
+      className="superficie flex flex-col items-start gap-4 border-2 border-atencion p-5"
     >
       <div>
         <h2 id="sin-guardar-titulo" className="text-xl font-bold">

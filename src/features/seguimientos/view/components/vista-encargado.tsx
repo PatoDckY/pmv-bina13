@@ -15,12 +15,10 @@ export function VistaDelEncargado({ vista, lista, seguimiento }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold">
-            <span className="font-mono">{vista.negocio}</span>, {vista.hoyTexto}
-          </h1>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="titulo">
+          <span className="font-mono">{vista.negocio}</span>, {vista.hoyTexto}
+        </h1>
         <button
           type="button"
           disabled={lista.actualizando}
@@ -43,13 +41,13 @@ export function VistaDelEncargado({ vista, lista, seguimiento }: Props) {
               Datos de {jornada.origen}: esta jornada no es piloto.
             </p>
           )}
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_23rem]">
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_23.75rem]">
             <div className="flex flex-col gap-8">
               <PorSeguir pedidos={jornada.porSeguir} controles={seguimiento} />
               <SinEstado pedidos={jornada.sinEstado} />
             </div>
             {/* En escritorio acompaña al desplazar la lista. */}
-            <div className="lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto">
+            <div className="lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto">
               <PanelSeguimiento key={elegido?.id ?? "ninguno"} pedido={elegido} controles={seguimiento} />
             </div>
           </div>

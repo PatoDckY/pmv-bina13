@@ -17,7 +17,7 @@ export function FormularioInicio({ estado, enviar, enviando }: Props) {
     <form
       action={enviar}
       ref={vaciarAlOcultar}
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
     >
       {estado.error && (
         <p role="alert" className="aviso-error">
@@ -35,7 +35,7 @@ export function FormularioInicio({ estado, enviar, enviando }: Props) {
           autoCapitalize="none"
           spellCheck={false}
           defaultValue={estado.usuario}
-          className="campo font-mono font-normal"
+          className="campo min-h-13 font-mono text-lg font-normal"
         />
       </label>
       <label className="flex flex-col gap-1.5 font-semibold">
@@ -46,10 +46,10 @@ export function FormularioInicio({ estado, enviar, enviando }: Props) {
           required
           maxLength={128}
           autoComplete="current-password"
-          className="campo font-mono font-normal"
+          className="campo min-h-13 font-mono text-lg font-normal"
         />
       </label>
-      <button type="submit" disabled={enviando} className="boton boton-primario self-start">
+      <button type="submit" disabled={enviando} className="boton boton-primario boton-grande">
         {enviando ? "Entrando…" : "Iniciar sesión"}
       </button>
     </form>
