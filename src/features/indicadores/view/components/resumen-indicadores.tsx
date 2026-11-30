@@ -2,26 +2,40 @@ import type { EstadoIndicador, Indicador } from "../../model/calculo";
 import { ETIQUETAS_ESTADO_INDICADOR, type ReporteIndicadores } from "../../model/vista";
 
 const COLOR: Record<EstadoIndicador, string> = {
-  cumple: "estado-activo",
-  no_cumple: "estado-inactivo",
-  no_concluyente: "estado-bloqueado",
-  provisional: "estado-bloqueado",
-  no_calculable: "estado-bloqueado",
+  cumple: "text-activo",
+  no_cumple: "text-peligro",
+  no_concluyente: "text-atencion",
+  provisional: "text-atencion",
+  no_calculable: "text-atencion",
   sin_meta: "",
 };
 
+type PropsCifra = { de: Indicador; unidad: string; sinMeta?: string; grande: boolean };
+
 // Siempre numerador y denominador; el porcentaje solo si hay resultado.
-function Cifra({ de, unidad, sinMeta }: { de: Indicador; unidad: string; sinMeta?: string }) {
+function Cifra({ de, unidad, sinMeta, grande }: PropsCifra) {
   return (
     <div className="min-w-0">
-      <p className="text-lg font-bold">
-        {de.denominador === 0
-          ? "Sin jornadas elegibles"
-          : `${de.numerador} de ${de.denominador} ${unidad}`}
-        {de.porcentaje !== null && ` (${de.porcentaje} %)`}
-      </p>
-      {de.faltantes > 0 && <p className="text-sm">Con dato faltante: {de.faltantes}.</p>}
-      <p className={`estado ${COLOR[de.estado]}`}>
+      {de.denominador === 0 ? (
+        <p className="text-lg font-extrabold">Sin jornadas elegibles</p>
+      ) : (
+        <p>
+          <strong
+            className={`block leading-tight font-extrabold ${grande ? "text-[2.5rem]" : "text-[1.75rem]"}`}
+          >
+            {`${de.numerador} de ${de.denominador}`}
+          </strong>{" "}
+          {unidad}
+          {de.porcentaje !== null && (
+            <>
+              {" "}
+              <span className="whitespace-nowrap">({de.porcentaje} %)</span>
+            </>
+          )}
+        </p>
+      )}
+      {de.faltantes > 0 && <p className="apoyo">Con dato faltante: {de.faltantes}.</p>}
+      <p className={`font-extrabold ${COLOR[de.estado]}`}>
         {de.estado === "sin_meta" && sinMeta ? sinMeta : ETIQUETAS_ESTADO_INDICADOR[de.estado]}
       </p>
     </div>
@@ -52,33 +66,76 @@ const INDICADORES = [
   },
 ] as const;
 
+// Con poco ancho cada indicador se apila y cada cifra lleva el nombre de su columna.
+// Los roles conservan la tabla para los lectores de pantalla al cambiar el display.
+const FILA = "grid grid-cols-1 @lg:grid-cols-3 @3xl:table-row";
+const CELDA = "border-linea block min-w-0 border-t px-4 py-3 text-left align-top @3xl:table-cell";
+
 export function ResumenIndicadores({ reporte }: { reporte: ReporteIndicadores }) {
+  const columnas = [
+    { nombre: "Global", datos: reporte.global, esGlobal: true },
+    ...reporte.negocios.map((n) => ({ nombre: n.negocio, datos: n, esGlobal: false })),
+  ];
+
   return (
-    <>
-      {INDICADORES.map((i) => (
-        <section key={i.clave} aria-labelledby={`${i.clave}-titulo`}>
-          <h2 id={`${i.clave}-titulo`} className="text-xl font-bold">
-            {i.titulo}
-          </h2>
-          <p className="mt-1 text-sm">{i.meta}</p>
-          <dl className="superficie divide-linea mt-3 grid divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            <div className="px-4 py-3">
-              <dt className="font-semibold">Global</dt>
-              <dd>
-                <Cifra de={reporte.global[i.clave]} unidad={i.unidad} sinMeta="Sin meta" />
-              </dd>
-            </div>
-            {reporte.negocios.map((n) => (
-              <div key={n.negocio} className="px-4 py-3">
-                <dt className="font-mono font-semibold">{n.negocio}</dt>
-                <dd>
-                  <Cifra de={n[i.clave]} unidad={i.unidad} sinMeta={i.sinMeta} />
-                </dd>
-              </div>
+    <section aria-labelledby="resultados-titulo" className="@container flex flex-col gap-3">
+      <h2 id="resultados-titulo" className="titulo-seccion">
+        Resultados
+      </h2>
+      <div className="superficie overflow-hidden">
+        <table role="table" className="block w-full @3xl:table @3xl:table-fixed">
+          <thead role="rowgroup" className="sr-only @3xl:not-sr-only @3xl:table-header-group">
+            <tr role="row" className="text-suave text-sm">
+              <th role="columnheader" scope="col" className="px-4 py-3 text-left @3xl:w-[31%]">
+                Indicador
+              </th>
+              {columnas.map((c) => (
+                <th
+                  key={c.nombre}
+                  role="columnheader"
+                  scope="col"
+                  className={`px-4 py-3 text-left ${c.esGlobal ? "bg-seleccion" : "font-mono"}`}
+                >
+                  {c.nombre}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody role="rowgroup" className="block @3xl:table-row-group">
+            {INDICADORES.map((i) => (
+              <tr key={i.clave} role="row" className={FILA}>
+                <th role="rowheader" scope="row" className={`${CELDA} font-normal @lg:col-span-3`}>
+                  <span
+                    className={`block font-extrabold ${i.clave === "principal" ? "text-xl" : "text-lg"}`}
+                  >
+                    {i.titulo}
+                  </span>
+                  <span className="apoyo">{i.meta}</span>
+                </th>
+                {columnas.map((c) => (
+                  <td
+                    key={c.nombre}
+                    role="cell"
+                    className={`${CELDA} ${c.esGlobal ? "bg-seleccion" : ""}`}
+                  >
+                    <span
+                      className={`apoyo block font-semibold @3xl:hidden ${c.esGlobal ? "" : "font-mono"}`}
+                    >
+                      {c.nombre}
+                    </span>
+                    <Cifra
+                      de={c.datos[i.clave]}
+                      unidad={i.unidad}
+                      sinMeta={c.esGlobal ? "Sin meta" : i.sinMeta}
+                      grande={i.clave === "principal"}
+                    />
+                  </td>
+                ))}
+              </tr>
             ))}
-          </dl>
-        </section>
-      ))}
-    </>
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }

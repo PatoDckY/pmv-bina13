@@ -20,9 +20,9 @@ export function FormularioPedido({ preparada, controles }: Props) {
         evento.preventDefault();
         controles.guardar();
       }}
-      className="superficie border-garrafon flex flex-col gap-4 border-2 p-5"
+      className="superficie border-t-garrafon flex flex-col gap-4 border-t-6 p-4 sm:p-6"
     >
-      <p className="text-sm">
+      <p className="apoyo">
         Deja vacío lo que no sepas: no escribas cero. {AVISO_DATOS_PERSONALES}
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -39,7 +39,7 @@ export function FormularioPedido({ preparada, controles }: Props) {
             onChange={(e) => cambiar({ folio: e.target.value })}
             className="campo font-mono font-normal"
           />
-          <span className="text-sm font-normal">
+          <span className="apoyo">
             {folioFijo
               ? "La jornada está preparada: el folio no cambia."
               : "Letras, números y guion. No uses teléfonos."}
@@ -79,7 +79,7 @@ export function FormularioPedido({ preparada, controles }: Props) {
             onChange={(e) => cambiar({ actualizado: e.target.value })}
             className="campo font-normal"
           />
-          <span className="text-sm font-normal">Hora de Ciudad de México.</span>
+          <span className="apoyo">Hora de Ciudad de México.</span>
         </label>
       </div>
       {controles.pideNota && (

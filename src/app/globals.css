@@ -35,6 +35,11 @@
     outline-offset: 2px;
   }
 
+  input[type="radio"],
+  input[type="checkbox"] {
+    accent-color: var(--color-garrafon);
+  }
+
   /* Sobre la barra oscura el foco se dibuja en blanco. */
   .barra :focus-visible {
     outline-color: white;
@@ -52,6 +57,19 @@
 
   .titulo-seccion {
     @apply text-[1.375rem] leading-snug font-extrabold;
+  }
+
+  .titulo-bloque {
+    @apply text-xl leading-snug font-extrabold;
+  }
+
+  .enlace {
+    @apply text-garrafon hover:text-barra inline-flex min-h-11 items-center font-semibold underline;
+  }
+
+  /* Texto de apoyo bajo un campo o un título. */
+  .apoyo {
+    @apply text-suave text-sm font-normal;
   }
 
   .superficie {
@@ -82,6 +100,15 @@
     @apply border-white/70 text-white hover:bg-white/15;
   }
 
+  /* Acciones secundarias dentro de una lista. */
+  .boton-neutro {
+    @apply border-borde text-tinta hover:bg-seleccion border bg-white;
+  }
+
+  .boton-peligro-borde {
+    @apply border-peligro text-peligro hover:bg-peligro bg-white hover:text-white;
+  }
+
   /* El botón principal de un formulario o de un panel. */
   .boton-grande {
     @apply min-h-13 text-lg font-extrabold;
@@ -106,6 +133,10 @@
 
   .estado-bloqueado {
     @apply text-atencion;
+  }
+
+  .pastilla {
+    @apply inline-block rounded-full border-2 border-current px-3 py-0.5 text-sm font-semibold;
   }
 
   /* Talón recortable de la contraseña, con muescas a los lados de la línea de corte. */
@@ -138,7 +169,18 @@
   }
 
   .opcion {
-    @apply border-borde has-checked:border-garrafon has-checked:bg-seleccion inline-flex min-h-11 min-w-20 cursor-pointer items-center gap-2 rounded-md border-2 bg-white px-4 font-semibold;
+    @apply border-borde has-checked:border-garrafon has-checked:bg-seleccion inline-flex min-h-12 min-w-24 cursor-pointer items-center gap-2 rounded-md border bg-white px-4 font-semibold;
+  }
+
+  /* Bloque de un formulario largo: título a un lado cuando hay espacio.
+     El contenedor lleva @container. */
+  .bloque {
+    @apply border-linea grid min-w-0 content-start gap-4 border-b px-4 py-6 sm:px-6 @2xl:grid-cols-[10rem_minmax(0,1fr)] @2xl:gap-6;
+  }
+
+  /* Franja de acciones al final de un formulario. */
+  .franja-acciones {
+    @apply bg-seleccion flex flex-col gap-3 rounded-b-lg px-4 py-5 sm:px-6;
   }
 
   /* Opciones unidas en una sola barra. El hueco de 2px dibuja las divisiones,
@@ -152,6 +194,6 @@
   }
 
   .enlace-seccion {
-    @apply aria-[current=page]:text-barra inline-flex min-h-11 items-center rounded-md px-3 font-semibold hover:bg-white/15 aria-[current=page]:bg-white;
+    @apply aria-[current=page]:text-barra inline-flex min-h-12 items-center rounded-md px-3 font-semibold hover:bg-white/15 aria-[current=page]:bg-white aria-[current=page]:font-extrabold;
   }
 }

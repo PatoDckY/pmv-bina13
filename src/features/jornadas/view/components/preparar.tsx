@@ -4,12 +4,12 @@ type Props = { aviso: string | null; controles: ControlesPreparar };
 
 export function Preparar({ aviso, controles }: Props) {
   return (
-    <section aria-labelledby="preparar-titulo" className="superficie flex flex-col gap-4 p-5">
+    <section aria-labelledby="preparar-titulo" className="superficie border-t-garrafon flex flex-col gap-4 border-t-6 p-5 sm:p-6">
       <div>
-        <h2 id="preparar-titulo" className="text-xl font-bold">
+        <h2 id="preparar-titulo" className="titulo-seccion">
           Preparar la jornada
         </h2>
-        <p className="mt-1">
+        <p className="text-suave mt-1">
           Al prepararla ya no se podrán borrar pedidos ni cambiar folios. Sí podrás agregar
           pedidos y cambiar cantidad, estado, hora y nota. No se puede deshacer.
         </p>

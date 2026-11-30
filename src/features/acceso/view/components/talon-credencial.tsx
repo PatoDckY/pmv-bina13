@@ -41,11 +41,11 @@ export function TalonCredencial({
       tabIndex={-1}
       className="talon"
     >
-      <div className="px-5 pt-5 pb-4">
-        <h2 id="talon-titulo" className="text-lg font-bold">
+      <div className="px-4 pt-5 pb-4 sm:px-6">
+        <h2 id="talon-titulo" className="titulo-bloque break-all">
           Contraseña de <span className="font-mono">{credencial.usuario}</span>
         </h2>
-        <p className="mt-1 text-sm">
+        <p className="apoyo mt-1">
           Se muestra una sola vez. Anótala o cópiala antes de cerrar este talón. Mientras esté
           abierto no se pueden crear ni restablecer accesos.
         </p>
@@ -55,8 +55,8 @@ export function TalonCredencial({
           </p>
         )}
       </div>
-      <div className="talon-corte px-5 pt-5 pb-5">
-        <p className="font-mono text-2xl font-semibold break-all select-all sm:text-3xl">
+      <div className="talon-corte px-4 pt-5 pb-5 sm:px-6">
+        <p className="font-mono text-2xl font-bold break-all select-all sm:text-3xl">
           {credencial.clave}
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3">

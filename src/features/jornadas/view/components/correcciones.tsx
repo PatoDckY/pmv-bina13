@@ -8,9 +8,9 @@ type Props = { historial: CorreccionVista[]; controles: ControlesCorreccion };
 
 export function Correcciones({ historial, controles }: Props) {
   return (
-    <section aria-labelledby="correcciones-titulo">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="correcciones-titulo" className="text-xl font-bold">
+    <section aria-labelledby="correcciones-titulo" className="superficie flex flex-col gap-3 p-5">
+      <div className="flex flex-col gap-3">
+        <h2 id="correcciones-titulo" className="titulo-bloque">
           Correcciones de elegibilidad
         </h2>
         {!controles.abierta && (
@@ -27,7 +27,7 @@ export function Correcciones({ historial, controles }: Props) {
             evento.preventDefault();
             controles.guardar();
           }}
-          className="superficie mt-3 flex flex-col gap-4 p-5"
+          className="border-linea flex flex-col gap-4 border-t pt-4"
         >
           <p>El registro original no cambia. Una corrección no se puede editar ni borrar.</p>
           <OpcionesSiNo
@@ -45,7 +45,7 @@ export function Correcciones({ historial, controles }: Props) {
               onChange={(e) => controles.escribirMotivo(e.target.value)}
               className="campo font-normal"
             />
-            <span className="text-sm font-normal">{AVISO_DATOS_PERSONALES}</span>
+            <span className="apoyo">{AVISO_DATOS_PERSONALES}</span>
           </label>
           {controles.error && (
             <p role="alert" className="aviso-error">
@@ -64,11 +64,11 @@ export function Correcciones({ historial, controles }: Props) {
       )}
 
       {historial.length === 0 ? (
-        <p className="superficie mt-3 px-4 py-4">Sin correcciones.</p>
+        <p className="text-suave">Sin correcciones.</p>
       ) : (
-        <ol className="superficie divide-linea mt-3 divide-y">
+        <ol className="divide-linea border-linea divide-y border-t">
           {historial.map((c) => (
-            <li key={c.id} className="flex flex-col gap-1 px-4 py-3">
+            <li key={c.id} className="flex flex-col gap-1 py-3">
               <p className="flex flex-wrap items-center gap-3">
                 <span>{c.registradaTexto}</span>
                 <span>Debió ser:</span>

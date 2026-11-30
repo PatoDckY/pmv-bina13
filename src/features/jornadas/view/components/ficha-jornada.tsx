@@ -4,7 +4,7 @@ import { Elegibilidad, Preparacion } from "./estados";
 function Dato({ nombre, children }: { nombre: string; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-sm">{nombre}</dt>
+      <dt className="apoyo">{nombre}</dt>
       <dd className="font-semibold wrap-anywhere">{children}</dd>
     </div>
   );
@@ -12,7 +12,7 @@ function Dato({ nombre, children }: { nombre: string; children: React.ReactNode 
 
 export function FichaJornada({ jornada }: { jornada: JornadaDetalle }) {
   return (
-    <dl className="superficie grid grid-cols-2 gap-4 p-5 sm:grid-cols-3">
+    <dl className="border-t-barra border-b-linea grid grid-cols-2 gap-x-10 gap-y-4 border-t-2 border-b py-4 sm:flex sm:flex-wrap">
       <Dato nombre="Origen">{jornada.origen}</Dato>
       <Dato nombre="Elegibilidad registrada">
         <Elegibilidad elegible={jornada.elegible} />
@@ -27,7 +27,7 @@ export function FichaJornada({ jornada }: { jornada: JornadaDetalle }) {
         <Dato nombre="Pedidos actualizados">{jornada.actualizadaTexto}</Dato>
       )}
       {jornada.motivo && (
-        <div className="col-span-full">
+        <div className="col-span-full sm:basis-full">
           <Dato nombre="Motivo">{jornada.motivo}</Dato>
         </div>
       )}

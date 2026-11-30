@@ -5,9 +5,8 @@ import { Suspense } from "react";
 import { exigirRol } from "@/features/acceso/model/sesion.service";
 import { listarJornadas } from "@/features/jornadas/model/jornada.service";
 import { ListaJornadas } from "@/features/jornadas/view/components/lista-jornadas";
-import { Cargando } from "@/shared/ui/cargando";
 
-import { MarcoEquipo } from "../marco";
+import { CargandoEquipo, MarcoEquipo } from "../marco";
 
 export const metadata: Metadata = { title: "Jornadas · Seguimiento de pedidos" };
 
@@ -18,8 +17,8 @@ async function Contenido() {
   return (
     <MarcoEquipo usuario={sesion.usuario} seccion="jornadas">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Jornadas</h1>
-        <Link href="/equipo/jornadas/nueva" className="boton boton-primario">
+        <h1 className="titulo">Jornadas</h1>
+        <Link href="/equipo/jornadas/nueva" className="boton boton-primario min-h-12 px-6 font-extrabold">
           Crear jornada
         </Link>
       </div>
@@ -30,7 +29,7 @@ async function Contenido() {
 
 export default function PaginaJornadas() {
   return (
-    <Suspense fallback={<main className="mx-auto w-full max-w-4xl px-4"><Cargando /></main>}>
+    <Suspense fallback={<CargandoEquipo />}>
       <Contenido />
     </Suspense>
   );

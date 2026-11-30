@@ -24,13 +24,13 @@ export function CambiosSinGuardar({ valores, descartar }: Props) {
   return (
     <section
       aria-labelledby="sin-guardar-titulo"
-      className="superficie flex flex-col items-start gap-4 border-2 border-atencion p-5"
+      className="border-atencion flex flex-col items-start gap-4 rounded-lg border-2 bg-white p-4 sm:p-6"
     >
       <div>
-        <h2 id="sin-guardar-titulo" className="text-xl font-bold">
+        <h2 id="sin-guardar-titulo" className="titulo-seccion">
           Tus cambios sin guardar
         </h2>
-        <p className="mt-1">
+        <p className="text-suave mt-1">
           La observación ya está revisada, así que no se pueden guardar. Copia lo que quieras
           conservar; si hace falta, agrégalo como corrección.
         </p>
@@ -40,7 +40,7 @@ export function CambiosSinGuardar({ valores, descartar }: Props) {
           .filter(([, valor]) => valor !== "")
           .map(([nombre, valor]) => (
             <div key={nombre} className="min-w-0">
-              <dt className="text-sm">{nombre}</dt>
+              <dt className="apoyo">{nombre}</dt>
               <dd className="font-semibold wrap-anywhere whitespace-pre-wrap">{valor}</dd>
             </div>
           ))}

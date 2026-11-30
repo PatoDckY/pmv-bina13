@@ -2,9 +2,9 @@ import Link from "next/link";
 
 export default function JornadaNoEncontrada() {
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-10">
-      <h1 className="text-2xl font-bold">Esa jornada no existe</h1>
-      <Link href="/equipo/jornadas" className="boton boton-primario mt-5">
+    <main className="w-full px-4 py-8 sm:p-8 lg:p-10">
+      <h1 className="titulo">Esa jornada no existe</h1>
+      <Link href="/equipo/jornadas" className="boton boton-primario mt-6">
         Ver las jornadas
       </Link>
     </main>

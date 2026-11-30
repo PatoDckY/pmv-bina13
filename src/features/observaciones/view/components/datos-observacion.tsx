@@ -1,7 +1,7 @@
 import { admitePaso, type DatosObservacion as Datos } from "../../model/reglas";
 import { ETIQUETAS_AYUDA } from "../../model/vista";
 
-const Faltante = () => <span className="text-peligro">Faltante</span>;
+const Faltante = () => <span className="text-peligro font-extrabold">Faltante</span>;
 
 const siNo = (valor: boolean | null) => (valor === null ? <Faltante /> : valor ? "Sí" : "No");
 
@@ -11,7 +11,7 @@ function Dato({ nombre, ancho, children }: PropsDato) {
   return (
     // min-w-0 y wrap-anywhere: una palabra larga no ensancha la rejilla.
     <div className={ancho ? "col-span-full min-w-0" : "min-w-0"}>
-      <dt className="text-sm">{nombre}</dt>
+      <dt className="apoyo">{nombre}</dt>
       <dd className="font-semibold wrap-anywhere whitespace-pre-line">{children}</dd>
     </div>
   );

@@ -30,20 +30,20 @@ export function ResumenJornada({ negocios, controles }: Props) {
       aria-labelledby="resumen-titulo"
       ref={enfocarAlAparecer}
       tabIndex={-1}
-      className="superficie flex flex-col gap-5 p-5"
+      className="superficie flex max-w-3xl flex-col gap-5 p-4 sm:p-6"
     >
       <div>
-        <h2 id="resumen-titulo" className="text-xl font-bold">
+        <h2 id="resumen-titulo" className="titulo-seccion">
           Revisa antes de guardar
         </h2>
-        <p className="mt-1">
+        <p className="text-suave mt-1">
           Después no se puede editar. La elegibilidad solo admite correcciones anotadas aparte.
         </p>
       </div>
       <dl className="divide-linea divide-y">
         {filas.map(([nombre, valor]) => (
           <div key={nombre} className="grid gap-1 py-2 sm:grid-cols-2">
-            <dt>{nombre}</dt>
+            <dt className="text-suave">{nombre}</dt>
             <dd className="font-semibold wrap-anywhere">{valor}</dd>
           </div>
         ))}
@@ -68,7 +68,7 @@ export function ResumenJornada({ negocios, controles }: Props) {
         <div role="alert" className="aviso-error">
           <p>{controles.error}</p>
           {controles.existenteId && (
-            <Link href={`/equipo/jornadas/${controles.existenteId}`} className="underline">
+            <Link href={`/equipo/jornadas/${controles.existenteId}`} className="text-peligro inline-flex min-h-11 items-center underline">
               Abrir la jornada existente
             </Link>
           )}
@@ -80,7 +80,7 @@ export function ResumenJornada({ negocios, controles }: Props) {
           type="button"
           disabled={controles.guardando || (esPiloto && !controles.confirmaPiloto)}
           onClick={controles.guardar}
-          className="boton boton-primario"
+          className="boton boton-primario boton-grande px-6"
         >
           {controles.guardando ? "Guardando…" : "Guardar jornada"}
         </button>

@@ -11,15 +11,15 @@ export function FilaAcceso({ acceso, panel }: { acceso: AccesoDePanel; panel: Co
     panel.confirmacion?.accesoId === acceso.id ? panel.confirmacion.tipo : null;
 
   return (
-    <li className="grid items-center gap-x-4 gap-y-2 px-4 py-3 sm:grid-cols-[11rem_13rem_1fr]">
-      <span className="font-mono text-lg font-semibold">{acceso.usuario}</span>
-      <span>
+    <li className="bg-fondo flex flex-wrap items-center gap-x-6 gap-y-3 rounded-md px-4 py-3">
+      <span className="min-w-32 font-mono text-xl font-bold break-all">{acceso.usuario}</span>
+      <span className="flex-1">
         <Estado acceso={acceso} />
       </span>
 
-      <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+      <div className="flex flex-wrap items-center gap-2">
         {acceso.esPropio ? (
-          <span className="text-sm">Es tu acceso. Se cambia desde otro usuario o con el script.</span>
+          <span className="apoyo">Es tu acceso. Se cambia desde otro usuario o con el script.</span>
         ) : confirmando ? (
           <>
             <span className="text-sm font-semibold">
@@ -50,7 +50,7 @@ export function FilaAcceso({ acceso, panel }: { acceso: AccesoDePanel; panel: Co
               disabled={panel.ocupado || panel.talonAbierto}
               onClick={() => panel.pedirConfirmacion({ tipo: "restablecer", accesoId: acceso.id })}
               aria-label={`Restablecer contraseña de ${acceso.usuario}`}
-              className="boton boton-secundario"
+              className="boton boton-neutro"
             >
               Restablecer contraseña
             </button>
@@ -63,7 +63,7 @@ export function FilaAcceso({ acceso, panel }: { acceso: AccesoDePanel; panel: Co
                   : panel.activar(acceso.id)
               }
               aria-label={`${acceso.activo ? "Desactivar" : "Activar"} ${acceso.usuario}`}
-              className="boton boton-secundario"
+              className={`boton ${acceso.activo ? "boton-peligro-borde border" : "boton-neutro"}`}
             >
               {acceso.activo ? "Desactivar" : "Activar"}
             </button>

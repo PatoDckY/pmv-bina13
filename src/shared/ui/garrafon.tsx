@@ -3,6 +3,8 @@ type Props = {
   cuerpo?: string; // relleno
   contorno?: string;
   detalle?: string; // tapa y franjas
+  franjas?: boolean;
+  guion?: string; // contorno discontinuo
 };
 
 // Dibujo decorativo: la información siempre va escrita al lado.
@@ -11,6 +13,8 @@ export function Garrafon({
   cuerpo = "var(--color-garrafon-claro)",
   contorno = "var(--color-garrafon)",
   detalle = "var(--color-garrafon)",
+  franjas = true,
+  guion,
 }: Props) {
   return (
     <svg viewBox="0 0 20 28" aria-hidden="true" focusable="false" className={className}>
@@ -20,8 +24,9 @@ export function Garrafon({
         fill={cuerpo}
         stroke={contorno}
         strokeWidth="1.6"
+        strokeDasharray={guion}
       />
-      <path d="M2.8 16h14.4M2.8 20.5h14.4" stroke={detalle} strokeWidth="1.2" />
+      {franjas && <path d="M2.8 16h14.4M2.8 20.5h14.4" stroke={detalle} strokeWidth="1.2" />}
     </svg>
   );
 }

@@ -11,7 +11,7 @@ import {
 function Dato({ nombre, children }: { nombre: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-sm">{nombre}</dt>
+      <dt className="apoyo">{nombre}</dt>
       <dd className="font-semibold wrap-anywhere">{children}</dd>
     </div>
   );
@@ -20,18 +20,18 @@ function Dato({ nombre, children }: { nombre: string; children: React.ReactNode 
 function Jornada({ jornada: j }: { jornada: ReporteJornada }) {
   const { uso } = j;
   return (
-    <li className="flex flex-col gap-2 px-4 py-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
+    <li className="flex flex-col gap-2 px-4 py-4 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           href={`/equipo/jornadas/${j.id}`}
-          className="text-garrafon-oscuro font-semibold underline"
+          className="enlace text-lg"
         >
           <span className="font-mono">{j.negocio}</span>, {j.fechaTexto}
         </Link>
         <span className="font-semibold">{ETIQUETAS_SITUACION[j.situacion]}</span>
       </div>
       {j.exclusion && (
-        <p className="text-sm wrap-anywhere">Motivo de la exclusión: {j.exclusion.motivo}</p>
+        <p className="apoyo wrap-anywhere">Motivo de la exclusión: {j.exclusion.motivo}</p>
       )}
       {j.situacion === "cuenta" && (
         <>
@@ -43,7 +43,7 @@ function Jornada({ jornada: j }: { jornada: ReporteJornada }) {
             </Dato>
             <Dato nombre="Navegación">{ETIQUETAS_CONDICION[j.navegacion]}</Dato>
           </dl>
-          <p className="text-sm">
+          <p className="apoyo">
             Consultó: {ETIQUETAS_CONDICION[uso.consulta]}. Folio:{" "}
             {ETIQUETAS_CONDICION[uso.folio]}. Acción y responsable:{" "}
             {ETIQUETAS_CONDICION[uso.seguimiento]}. Sin decisión dictada:{" "}
@@ -68,11 +68,11 @@ export function JornadasDelPiloto({ jornadas }: { jornadas: ReporteJornada[] }) 
   return (
     <>
       <section aria-labelledby="jornadas-piloto-titulo">
-        <h2 id="jornadas-piloto-titulo" className="text-xl font-bold">
+        <h2 id="jornadas-piloto-titulo" className="titulo-seccion">
           Jornadas piloto
         </h2>
         {jornadas.length === 0 ? (
-          <p className="superficie mt-3 px-4 py-4">Todavía no hay jornadas piloto.</p>
+          <p className="superficie mt-3 px-5 py-4">Todavía no hay jornadas piloto.</p>
         ) : (
           <ul className="superficie divide-linea mt-3 divide-y">
             {jornadas.map((j) => (
@@ -83,17 +83,17 @@ export function JornadasDelPiloto({ jornadas }: { jornadas: ReporteJornada[] }) 
       </section>
 
       <section aria-labelledby="corregidas-titulo">
-        <h2 id="corregidas-titulo" className="text-xl font-bold">
+        <h2 id="corregidas-titulo" className="titulo-seccion">
           Correcciones de elegibilidad
         </h2>
-        <p className="mt-1 text-sm">El cálculo usa el registro original.</p>
+        <p className="text-suave mt-1">El cálculo usa el registro original.</p>
         {corregidas.length === 0 ? (
-          <p className="superficie mt-3 px-4 py-4">Sin correcciones en jornadas piloto.</p>
+          <p className="superficie mt-3 px-5 py-4">Sin correcciones en jornadas piloto.</p>
         ) : (
           <ul className="superficie divide-linea mt-3 divide-y">
             {corregidas.flatMap((j) =>
               j.correcciones.map((c, i) => (
-                <li key={`${j.id}-${i}`} className="px-4 py-3">
+                <li key={`${j.id}-${i}`} className="px-5 py-3">
                   <p className="font-semibold">
                     <span className="font-mono">{j.negocio}</span>, {j.fechaTexto}. Original:{" "}
                     {j.elegible ? "elegible" : "no elegible"}. Debió ser:{" "}

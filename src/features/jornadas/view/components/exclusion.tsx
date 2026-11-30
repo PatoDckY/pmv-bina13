@@ -6,13 +6,16 @@ type Props = { exclusion: ExclusionVista | null; controles: ControlesExclusion }
 
 export function Exclusion({ exclusion, controles }: Props) {
   return (
-    <section aria-labelledby="exclusion-titulo" className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="exclusion-titulo" className="text-xl font-bold">
+    <section
+      aria-labelledby="exclusion-titulo"
+      className="border-borde flex flex-col gap-3 rounded-lg border border-dashed p-5"
+    >
+      <div className="flex flex-col gap-3">
+        <h2 id="exclusion-titulo" className="titulo-bloque">
           Exclusión del cálculo
         </h2>
         {!exclusion && !controles.abierta && (
-          <button type="button" onClick={controles.abrir} className="boton boton-secundario">
+          <button type="button" onClick={controles.abrir} className="boton boton-peligro-borde">
             Excluir del cálculo
           </button>
         )}
@@ -34,7 +37,7 @@ export function Exclusion({ exclusion, controles }: Props) {
             evento.preventDefault();
             controles.guardar();
           }}
-          className="superficie flex flex-col gap-4 p-5"
+          className="border-linea flex flex-col gap-4 border-t pt-4"
         >
           <p>
             Úsalo solo si la jornada se registró como piloto por error. <strong>No se puede
@@ -50,7 +53,7 @@ export function Exclusion({ exclusion, controles }: Props) {
               onChange={(e) => controles.escribirMotivo(e.target.value)}
               className="campo font-normal"
             />
-            <span className="text-sm font-normal">{AVISO_DATOS_PERSONALES}</span>
+            <span className="apoyo">{AVISO_DATOS_PERSONALES}</span>
           </label>
           {controles.error && (
             <p role="alert" className="aviso-error">
@@ -67,7 +70,7 @@ export function Exclusion({ exclusion, controles }: Props) {
           </div>
         </form>
       ) : (
-        <p className="superficie px-4 py-4">Cuenta según las reglas de los indicadores.</p>
+        <p className="text-suave">Cuenta según las reglas de los indicadores.</p>
       )}
     </section>
   );

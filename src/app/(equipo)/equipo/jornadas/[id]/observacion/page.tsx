@@ -9,9 +9,8 @@ import { obtenerObservacion } from "@/features/observaciones/model/observacion.s
 import { ObservacionScreen } from "@/features/observaciones/view/observacion.screen";
 import { revisionDeJornada } from "@/features/seguimientos/model/seguimiento.service";
 import { RevisionDelEquipo } from "@/features/seguimientos/view/components/revision-equipo";
-import { Cargando } from "@/shared/ui/cargando";
 
-import { MarcoEquipo } from "../../../marco";
+import { CargandoEquipo, MarcoEquipo } from "../../../marco";
 
 export const metadata: Metadata = { title: "Observación diaria · Seguimiento de pedidos" };
 
@@ -23,15 +22,12 @@ async function Contenido({ params }: { params: Promise<{ id: string }> }) {
 
   const encabezado = (
     <>
-      <Link
-        href={`/equipo/jornadas/${jornada.id}`}
-        className="text-garrafon-oscuro self-start font-semibold underline"
-      >
-        Volver a la jornada
-      </Link>
-      <div>
-        <h1 className="text-3xl font-bold">Observación diaria</h1>
-        <p className="mt-1">
+      <div className="flex flex-col items-start gap-1">
+        <Link href={`/equipo/jornadas/${jornada.id}`} className="enlace">
+          Volver a la jornada
+        </Link>
+        <h1 className="titulo">Observación diaria</h1>
+        <p className="text-suave">
           <span className="font-mono">{jornada.negocio}</span>, {jornada.fechaTexto}. Origen:{" "}
           {jornada.origen}. Solo la ve el equipo.
         </p>
@@ -43,7 +39,7 @@ async function Contenido({ params }: { params: Promise<{ id: string }> }) {
     return (
       <MarcoEquipo usuario={sesion.usuario} seccion="jornadas">
         {encabezado}
-        <p className="superficie px-4 py-4">
+        <p className="superficie px-5 py-4">
           La observación se registra cuando la jornada esté preparada.
         </p>
       </MarcoEquipo>
@@ -58,17 +54,19 @@ async function Contenido({ params }: { params: Promise<{ id: string }> }) {
   return (
     <MarcoEquipo usuario={sesion.usuario} seccion="jornadas">
       {encabezado}
-      <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_18rem]">
-        {/* En celular va arriba; en escritorio acompaña al formulario. */}
-        <aside className="min-w-0 md:sticky md:top-4 md:order-last md:max-h-[calc(100vh-2rem)] md:overflow-y-auto">
-          <RevisionDelEquipo revision={revision} />
-          <p className="mt-2 text-sm">
-            Registrado por el sistema, solo para consulta. No llena la observación.
-          </p>
-        </aside>
-        <div className="min-w-0">
-          {/* key: al cambiar de jornada no se conserva lo escrito en la anterior. */}
-          <ObservacionScreen key={jornada.id} jornadaId={jornada.id} observacion={observacion} />
+      <div className="@container">
+        <div className="grid items-start gap-6 @[52rem]:grid-cols-[minmax(0,1fr)_19rem]">
+          {/* Con poco ancho va arriba; en escritorio acompaña al formulario. */}
+          <aside className="border-borde min-w-0 rounded-lg border border-dashed p-4 @[52rem]:sticky @[52rem]:top-4 @[52rem]:order-last @[52rem]:max-h-[calc(100dvh-2rem)] @[52rem]:overflow-y-auto">
+            <RevisionDelEquipo revision={revision} />
+            <p className="apoyo mt-3">
+              Registrado por el sistema, solo para consulta. No llena la observación.
+            </p>
+          </aside>
+          <div className="min-w-0">
+            {/* key: al cambiar de jornada no se conserva lo escrito en la anterior. */}
+            <ObservacionScreen key={jornada.id} jornadaId={jornada.id} observacion={observacion} />
+          </div>
         </div>
       </div>
     </MarcoEquipo>
@@ -80,11 +78,7 @@ export default function PaginaObservacion({
 }: PageProps<"/equipo/jornadas/[id]/observacion">) {
   return (
     <Suspense
-      fallback={
-        <main className="mx-auto w-full max-w-4xl px-4">
-          <Cargando />
-        </main>
-      }
+      fallback={<CargandoEquipo />}
     >
       <Contenido params={params} />
     </Suspense>

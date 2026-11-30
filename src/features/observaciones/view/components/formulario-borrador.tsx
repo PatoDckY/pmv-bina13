@@ -22,16 +22,17 @@ export function FormularioBorrador({ guardadaTexto, controles }: Props) {
         evento.preventDefault();
         controles.guardar();
       }}
-      className="superficie flex flex-col gap-5 p-5"
+      className="superficie @container flex flex-col"
     >
-      <p role="status" className="font-semibold">
+      <p role="status" className="border-linea border-b px-4 py-4 font-extrabold sm:px-6">
         {estado}
       </p>
       {/* Mientras se guarda no se cambia lo enviado. */}
-      <fieldset disabled={controles.guardando} className="flex min-w-0 flex-col gap-5">
+      <fieldset disabled={controles.guardando} className="flex min-w-0 flex-col">
         <CamposObservacion valores={controles.valores} cambiar={controles.cambiar} />
       </fieldset>
 
+      <div className="franja-acciones">
       <p className="text-sm">
         {sinDato.length === 0
           ? "No falta ningún dato."
@@ -88,7 +89,7 @@ export function FormularioBorrador({ guardadaTexto, controles }: Props) {
           <button
             type="submit"
             disabled={controles.guardando || controles.desactualizado}
-            className="boton boton-primario"
+            className="boton boton-primario min-h-12 px-6 font-extrabold"
           >
             {controles.guardando ? "Guardando…" : "Guardar borrador"}
           </button>
@@ -96,12 +97,13 @@ export function FormularioBorrador({ guardadaTexto, controles }: Props) {
             type="button"
             disabled={controles.guardando || controles.desactualizado}
             onClick={controles.pedirRevision}
-            className="boton boton-secundario"
+            className="boton boton-secundario min-h-12 px-6"
           >
             Marcar como revisada
           </button>
         </div>
       )}
+      </div>
     </form>
   );
 }

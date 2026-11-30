@@ -33,10 +33,14 @@ Detalle completo en `docs/reglas-negocio.md`.
 
 ## Diseño
 
-- Sencillo y pensado primero para escritorio; en celular debe seguir siendo usable (sin desplazamiento horizontal).
-- Solo tema claro. Colores en `src/app/globals.css`: `agua`, `garrafon`, `hielo`, `activo`, `peligro`. Botones y campos usan las clases `.boton*`, `.campo`, `.superficie`.
-- Letra Atkinson Hyperlegible; la variante monoespaciada para códigos, usuarios y contraseñas.
-- Alineado a la izquierda. Textos en español, directos; los botones dicen lo que hacen. Los estados se leen en texto, no solo por color.
+- Sencillo y pensado primero para escritorio; sin desplazamiento horizontal a 320, 390, 768 y 1366 px. Referencia visual (datos ficticios): `docs/diseno/maquetas/`. Si difiere de la app en textos, etiquetas accesibles, formatos, campos o estados, manda la app.
+- Solo tema claro. Colores como variables en `src/app/globals.css`: `tinta` (texto), `suave`, `barra`, `garrafon`, `garrafon-oscuro`, `garrafon-claro`, `seleccion`, `fondo`, `linea`, `borde` (campos), `activo`, `atencion`, `peligro`.
+- Reutiliza las clases de ese archivo: `.boton*`, `.campo`, `.superficie`, `.titulo`, `.titulo-seccion`, `.titulo-bloque`, `.apoyo`, `.enlace`, `.opcion`, `.segmentos`, `.estado`, `.pastilla`, `.bloque`, `.franja-acciones`, `.aviso-*`.
+- Letra Atkinson Hyperlegible; la variante monoespaciada para códigos, usuarios, contraseñas y folios. Título de página de 40 px y de sección de 22 px, peso 800.
+- Equipo: menú lateral de 232 px desde 1024 px y arriba en pantallas angostas. Encargado: barra superior, lista y panel lateral fijo. Las listas se acomodan según su propio ancho (consultas de contenedor).
+- El garrafón es un solo componente decorativo (`shared/ui/garrafon.tsx`); la información siempre va escrita al lado.
+- Alineado a la izquierda. Textos en español, directos; los botones dicen lo que hacen. Los estados se leen en texto, no solo por color. En la vista del encargado ningún pedido se resalta como urgente.
+- Foco visible, contraste AA y controles de al menos 44 px.
 
 ## Acceso (desde la fase 1)
 

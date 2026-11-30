@@ -8,7 +8,7 @@ export function Elegibilidad({ elegible }: { elegible: boolean }) {
 
 export function Preparacion({ preparada }: { preparada: boolean }) {
   return (
-    <span className={`estado ${preparada ? "estado-activo" : "estado-bloqueado"}`}>
+    <span className={`pastilla ${preparada ? "estado-activo" : "estado-bloqueado"}`}>
       {preparada ? "Preparada" : "Sin preparar"}
     </span>
   );

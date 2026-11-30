@@ -36,9 +36,11 @@ export function PanelAccesosScreen({ grupos }: { grupos: GrupoDeAccesos[] }) {
         </p>
       )}
 
-      {grupos.map((grupo) => (
-        <GrupoAccesos key={grupo.negocio?.id ?? "equipo"} grupo={grupo} panel={panel.controles} />
-      ))}
+      <div className="superficie divide-linea divide-y">
+        {grupos.map((grupo) => (
+          <GrupoAccesos key={grupo.negocio?.id ?? "equipo"} grupo={grupo} panel={panel.controles} />
+        ))}
+      </div>
     </div>
   );
 }

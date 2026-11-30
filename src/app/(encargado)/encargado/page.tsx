@@ -17,7 +17,7 @@ async function Contenido() {
 
   return (
     <>
-      <Encabezado usuario={sesion.usuario} amplio>
+      <Encabezado usuario={sesion.usuario}>
         <CerrarSesionScreen />
       </Encabezado>
       <main className="mx-auto w-full max-w-[85rem] px-4 py-6 sm:p-8">

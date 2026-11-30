@@ -18,7 +18,7 @@ export function FormularioJornada({ negocios, hoy, controles }: Props) {
         evento.preventDefault();
         controles.revisar();
       }}
-      className="superficie flex flex-col gap-6 p-5"
+      className="superficie flex max-w-3xl flex-col gap-6 p-4 sm:p-6"
     >
       <div className="grid gap-4 sm:grid-cols-3">
         <label className="flex flex-col gap-1.5 font-semibold">
@@ -64,7 +64,7 @@ export function FormularioJornada({ negocios, hoy, controles }: Props) {
         </label>
       </div>
       {esPiloto && (
-        <p className="text-sm">Una jornada piloto solo puede ser de hoy y no se puede borrar.</p>
+        <p className="aviso-atencion">Una jornada piloto solo puede ser de hoy y no se puede borrar.</p>
       )}
 
       <div className="flex flex-col gap-4">
@@ -98,7 +98,7 @@ export function FormularioJornada({ negocios, hoy, controles }: Props) {
             onChange={(e) => cambiar({ motivo: e.target.value })}
             className="campo font-normal"
           />
-          <span className="text-sm font-normal">{AVISO_DATOS_PERSONALES}</span>
+          <span className="apoyo">{AVISO_DATOS_PERSONALES}</span>
         </label>
       )}
 
@@ -107,7 +107,7 @@ export function FormularioJornada({ negocios, hoy, controles }: Props) {
           {controles.error}
         </p>
       )}
-      <button type="submit" className="boton boton-primario self-start">
+      <button type="submit" className="boton boton-primario boton-grande self-start px-6">
         Revisar antes de guardar
       </button>
     </form>

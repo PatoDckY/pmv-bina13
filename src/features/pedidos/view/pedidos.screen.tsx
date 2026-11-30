@@ -12,8 +12,8 @@ export function PedidosScreen({ jornadaId, preparada, pedidos }: Props) {
 
   return (
     <section aria-labelledby="pedidos-titulo" className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="pedidos-titulo" className="text-xl font-bold">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="pedidos-titulo" className="titulo-seccion">
           Pedidos
         </h2>
         {controles.editando !== "nuevo" && (
