@@ -65,6 +65,20 @@ Necesita la migración `0009`. La bina la aplicó en producción el 2026-11-29, 
 
 No se creó ninguna jornada `piloto`.
 
+## Versión 0.6.0 publicada (2026-11-29)
+
+Rediseño visual. Sin migraciones ni semilla.
+
+| Qué | Resultado | Cómo se comprobó |
+|---|---|---|
+| Despliegue del commit `3072bea` | Correcto | Estado de Vercel en GitHub |
+| La hoja de estilos publicada trae los colores nuevos | Correcto | Consulta sin iniciar sesión |
+| Sin sesión, equipo, jornadas, indicadores y encargado llevan al inicio, sin usuarios en la respuesta | Correcto | Consultas sin iniciar sesión |
+| Pantallas con sesión | **Sin confirmar** | |
+| En celular y con teclado | **Sin probar** | |
+
+No se creó ninguna jornada `piloto`.
+
 ## Entornos
 
 | | Desarrollo | Producción |
