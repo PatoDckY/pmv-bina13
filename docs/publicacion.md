@@ -79,6 +79,19 @@ Rediseño visual. Sin migraciones ni semilla.
 
 No se creó ninguna jornada `piloto`.
 
+## Datos de práctica (2026-11-30)
+
+La bina cargó con `npm run practica` (rama `datos-practica`) 10 jornadas `ensayo` de NEG-A y NEG-B, 5 días que terminan el 2026-11-30. Ver `scripts/README.md`.
+
+| Qué | Resultado | Cómo se comprobó |
+|---|---|---|
+| Carga en una sola operación | Correcta | Reporte de la bina |
+| Jornadas, pedidos, seguimientos, cierres y observaciones del equipo | Como en el plan aprobado | Reporte de la bina |
+| Indicadores | «No calculable» | Reporte de la bina |
+| Cada encargado ve solo la jornada de hoy de su negocio | Correcto | Reporte de la bina |
+
+Estas jornadas tienen consulta, seguimientos y observación: no se pueden borrar desde la aplicación. No se creó ninguna jornada `piloto`.
+
 ## Entornos
 
 | | Desarrollo | Producción |
